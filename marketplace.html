@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketplace — Campus Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/x-icon" href="IMAGES/favicon.ico">
+  <link rel="preconnect" href="https://ehcnikpygsesfhzziije.supabase.co" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="lib/supabase.min.js"></script>
+  <style>
+    .btn-more{display:block;margin:20px auto;background:#fff;border:1.5px solid var(--primary);color:var(--primary);font-weight:700;font-size:.88rem;padding:11px 28px;border-radius:12px;cursor:pointer}.btn-more:disabled{opacity:.6}
+    :root {
+      --bg:#F8FAFC;--fg:#111827;--card:#FFFFFF;
+      --primary:#2563EB;--accent:#F97316;
+      --muted:#6B7280;--border:#E5E7EB;
+      --secondary:#F1F5F9;--success:#10B981;
+      --destructive:#EF4444;
+      --grad:linear-gradient(135deg,#2563EB,#1D4ED8);
+      --sh:0 1px 3px rgba(0,0,0,.06),0 1px 2px -1px rgba(0,0,0,.06);
+      --she:0 10px 25px -5px rgba(0,0,0,.08);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;padding-bottom:80px}
+    a{text-decoration:none;color:inherit}button{cursor:pointer;font-family:inherit}
+
+    /* TOP NAV */
+    .topnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+    .topnav-in{max-width:1280px;margin:0 auto;padding:0 1rem;display:flex;align-items:center;justify-content:space-between;height:60px}
+    .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.1rem}
+    .logo-icon{width:30px;height:30px;border-radius:8px;background:var(--grad);display:flex;align-items:center;justify-content:center}
+    .logo span{color:var(--primary)}
+    .nav-auth-top{display:flex;align-items:center;gap:8px}
+    .btn-login-top{padding:7px 14px;border-radius:9px;font-weight:600;font-size:.82rem;color:var(--fg);background:transparent;border:none;transition:background .2s}
+    .btn-login-top:hover{background:var(--secondary)}
+    .btn-signup-top{padding:7px 14px;border-radius:9px;font-weight:600;font-size:.82rem;background:var(--primary);color:#fff;border:none}
+    .nav-avatar{width:30px;height:30px;border-radius:50%;background:rgba(37,99,235,.1);color:var(--primary);font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+    .nav-logout-btn{padding:6px;border-radius:8px;background:transparent;border:none;color:var(--muted);display:flex;align-items:center}
+    .nav-logout-btn:hover{background:var(--secondary)}
+
+    /* BOTTOM NAV */
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#fff;border-top:1px solid var(--border);display:flex;align-items:stretch;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+    .bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;border:none;background:transparent;cursor:pointer;transition:color .2s;color:var(--muted);font-size:.65rem;font-weight:600;font-family:inherit;text-decoration:none}
+    .bnav-item svg{width:22px;height:22px;transition:transform .2s}
+    .bnav-item.active{color:var(--primary)}
+    .bnav-item.active svg{transform:scale(1.1)}
+    .bnav-item:hover{color:var(--fg)}
+
+    /* PAGE */
+    .page{max-width:1280px;margin:0 auto;padding:24px 1rem}
+
+    /* HEADER */
+    .page-hdr{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+    @media(min-width:640px){.page-hdr{flex-direction:row;align-items:center;justify-content:space-between}}
+    .page-hdr h1{font-size:1.75rem;font-weight:800}
+    .page-hdr p{color:var(--muted);font-size:.875rem;margin-top:2px}
+    .search-row{display:flex;align-items:center;gap:10px}
+    .search-wrap{position:relative;flex:1}
+    @media(min-width:640px){.search-wrap{width:280px;flex:none}}
+    .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:16px;height:16px;pointer-events:none}
+    .search-input{width:100%;padding:11px 14px 11px 38px;border-radius:12px;border:1px solid var(--border);background:var(--card);font-size:.9rem;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+    .search-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+    .filter-btn{padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--muted);display:flex;align-items:center;gap:6px;font-weight:600;font-size:.82rem;transition:background .2s,color .2s;font-family:inherit}
+    .filter-btn:hover{background:var(--secondary);color:var(--fg)}
+    .filter-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+    /* FILTERS PANEL */
+    .filters-panel{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:16px;margin-bottom:16px;animation:fadeIn .2s ease;box-shadow:var(--sh)}
+    .filters-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(min-width:640px){.filters-grid{grid-template-columns:repeat(4,1fr)}}
+    .filter-group{display:flex;flex-direction:column;gap:4px}
+    .filter-label{font-size:.75rem;font-weight:600;color:var(--fg)}
+    .filter-select{padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);font-size:.82rem;font-family:inherit;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 24 24' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:28px}
+    .filter-select:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+    .filter-check{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.82rem;font-weight:500}
+    .filter-check input{width:16px;height:16px;cursor:pointer;accent-color:var(--primary)}
+    .clear-btn{background:none;border:none;color:var(--destructive);font-size:.8rem;font-weight:600;display:flex;align-items:center;gap:4px;padding:6px 0;margin-top:4px;cursor:pointer;font-family:inherit}
+    .clear-btn:hover{text-decoration:underline}
+
+    /* GRID */
+    .products-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    @media(min-width:640px){.products-grid{grid-template-columns:repeat(3,1fr)}}
+    @media(min-width:1024px){.products-grid{grid-template-columns:repeat(4,1fr)}}
+
+    /* PRODUCT CARD */
+    .product-card{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;transition:box-shadow .25s,transform .2s;box-shadow:var(--sh);cursor:pointer}
+    .product-card:hover{box-shadow:var(--she);transform:translateY(-2px)}
+    .product-img{aspect-ratio:1;background:#f3f4f6;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+    .product-img img{width:100%;height:100%;object-fit:cover}
+    .product-img-ph{font-size:2.5rem;opacity:.4}
+    .product-info{padding:10px}
+    .product-name{font-weight:700;font-size:.875rem;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .product-price{font-weight:800;color:var(--primary);font-size:.95rem;margin-bottom:6px}
+    .product-meta{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+    .badge{font-size:.65rem;font-weight:600;padding:2px 7px;border-radius:9999px}
+    .badge-cat{background:rgba(37,99,235,.1);color:var(--primary)}
+    .badge-loc{background:#f3f4f6;color:var(--muted)}
+    .badge-verified{background:var(--success);color:#fff;display:inline-flex;align-items:center;gap:2px}
+    .vendor-name{font-size:.72rem;color:var(--muted);margin-bottom:8px}
+    .wa-btn{width:100%;padding:8px;background:var(--accent);color:#fff;border:none;border-radius:9px;font-weight:700;font-size:.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:opacity .2s;font-family:inherit}
+    .wa-btn:hover{opacity:.88}
+
+
+    /* SEARCH: category + vendor only */
+    .search-row{flex-wrap:wrap}
+    @media(min-width:640px){.search-wrap{width:320px}}
+    .cat-select{padding:11px 34px 11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);font-size:.85rem;font-weight:600;font-family:inherit;outline:none;cursor:pointer;appearance:none;max-width:100%;color:var(--fg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 24 24' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+    .cat-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+    @media(max-width:639px){.search-row{width:100%}.cat-select{width:100%}}
+    .clear-btn{background:none;border:none;color:var(--destructive);font-size:.8rem;font-weight:600;display:none;align-items:center;gap:4px;padding:2px 0 12px;cursor:pointer;font-family:inherit}
+    .clear-btn:hover{text-decoration:underline}
+    .strip-title{font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 10px}
+    .vendor-list{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+    @media(min-width:640px){.vendor-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+    .vcard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);transition:box-shadow .2s,transform .2s}
+    .vcard:hover{box-shadow:var(--she);transform:translateY(-1px)}
+    .vav{width:54px;height:54px;border-radius:50%;flex-shrink:0;background:var(--grad);color:#fff;font-weight:800;font-size:1.25rem;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #fff;box-shadow:0 0 0 2px rgba(37,99,235,.25)}
+    .vav img{width:100%;height:100%;object-fit:cover}
+    .vinfo{flex:1;min-width:0}
+    .vname{font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .vtick{background:var(--success);color:#fff;font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:9999px}
+    .vmeta{font-size:.74rem;color:var(--muted);margin-top:2px}
+    .vgo{font-size:.76rem;font-weight:700;color:var(--primary);white-space:nowrap}
+
+    /* SKELETON */
+    .skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    /* EMPTY */
+    .empty{text-align:center;padding:60px 16px;color:var(--muted)}
+    .empty-icon{font-size:3rem;opacity:.3;margin-bottom:12px}
+
+    /* TOAST */
+    .toast-wrap{position:fixed;bottom:90px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+    .toast{padding:10px 16px;border-radius:12px;font-size:.82rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.15);max-width:280px;animation:fadeIn .3s ease}
+    .toast.success{background:var(--success);color:#fff}
+    .toast.error{background:var(--destructive);color:#fff}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+  <link rel="stylesheet" href="cm-extras.css" />
+  <script src="cm-extras.js"></script>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div id="nav-auth" style="display:none"></div>
+<!-- PAGE CONTENT -->
+<div class="page">
+  <!-- Header -->
+  <div class="page-hdr">
+    <div>
+      <h1>Marketplace</h1>
+      <p>Discover products from campus vendors</p>
+    </div>
+    <div class="search-row">
+      <div class="search-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" class="search-input" id="search-input" placeholder="Search vendor name or product..." autocomplete="off" />
+      </div>
+      <select class="cat-select" id="filter-category" aria-label="Category">
+        <option value="">All categories</option>
+      </select>
+    </div>
+  </div>
+  <button class="clear-btn" id="clear-btn" onclick="clearFilters()">
+    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    Clear search
+  </button>
+
+  <!-- Vendor results (shown when the search matches a vendor name) -->
+  <div id="vendor-results"></div>
+
+  <!-- Products Grid -->
+  <p class="strip-title" id="listings-title" style="display:none">Listings</p>
+  <div class="products-grid" id="products-grid"></div>
+  <div id="more-wrap"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <a href="index.html" class="bnav-item">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Home
+  </a>
+  <a href="marketplace.html" class="bnav-item active">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+    Products
+  </a>
+  <a href="services.html" class="bnav-item">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+    Services
+  </a>
+  <a href="#" class="bnav-item" id="profile-tab-link">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Profile
+  </a>
+</nav>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+const SUPABASE_URL='https://ehcnikpygsesfhzziije.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVoY25pa3B5Z3Nlc2ZoenppaWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyOTM0MzcsImV4cCI6MjA5MDg2OTQzN30.CgR_2mDSBURRZHkkTmdOJF7qJnS8LFLnROrYVrxCOEg';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:localStorage,persistSession:true,autoRefreshToken:true}});
+
+let searchTimeout=null,BUYER_NAME='';
+const ITEMS={};
+const CAT_LIST=['Fashion & Clothing', 'Shoes & Footwear', 'Bags & Wallets', 'Wristwatches & Jewelry', 'Perfumes & Fragrances', 'Electronics & Gadgets', 'Phones & Phone Accessories', 'Computer & Laptop Accessories', 'Gaming & Game Items', 'Books & Textbooks', 'Stationery & Study Supplies', 'Food & Snacks', 'Drinks & Beverages', 'Health & Wellness Products', 'Skincare & Body Care', 'Hair Products & Wigs', 'Makeup & Beauty Products', 'Home & Room Essentials', 'Bedding & Pillows', 'Cooking Utensils', 'Sporting Goods & Fitness', 'Musical Instruments', 'Art & Craft Materials', 'Baby & Kids Items', 'Second-Hand / Fairly Used', 'Other'];
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Format price
+function fmt(n){return '₦'+Number(n).toLocaleString('en-NG')}
+
+// Fix WhatsApp number to Nigerian format
+function fixWA(num){
+  if(!num)return'';
+  let n=String(num).replace(/\D/g,'');
+  if(n.startsWith('0'))n='234'+n.slice(1);
+  if(!n.startsWith('234'))n='234'+n;
+  return n;
+}
+function openWA(n,txt){
+  n=fixWA(n);
+  if(!n){alert('WhatsApp number not available');return;}
+  window.location.href='https://api.whatsapp.com/send?phone='+n+'&text='+encodeURIComponent(txt);
+}
+// "Hi James, I am John and I saw your blue jeans listed at ₦15,000. Is it still available?"
+function waText(vendorName,item,price,img){
+  const who=BUYER_NAME?'I am '+BUYER_NAME+' and I saw':'I saw';
+  return 'Hi '+(vendorName||'there')+', '+who+' your '+item+(price?' listed at '+price:' on Campus Market')+'. Is it still available?'+'\n\n— Campus Market Online Store';
+}
+function vendorKey(v){return v.slug||v.referral_code||v.id}
+function vendorUrl(v){return 'vendor.html?v='+encodeURIComponent(vendorKey(v))}
+
+// Toast
+function toast(msg,type='success'){
+  const w=document.getElementById('toasts');
+  const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;
+  w.appendChild(t);setTimeout(()=>t.remove(),3500);
+}
+
+// Auth nav
+async function initAuth(){
+  const {data:{session}}=await db.auth.getSession();
+  const el=document.getElementById('nav-auth');
+  const profileLink=document.getElementById('profile-tab-link');
+  if(session?.user){
+    const profP=Promise.resolve(db.from('profiles').select('full_name').eq('user_id',session.user.id).single());
+    const {data:roleData}=await db.from('user_roles').select('role').eq('user_id',session.user.id).single();
+    const role=roleData?.role||'buyer';
+    const dashPath=role==='admin'?'admin.html':role==='vendor'?'vendor-dashboard.html':'buyer-dashboard.html';
+    profileLink.href=dashPath;
+    const {data:prof}=await profP;
+    BUYER_NAME=(prof?.full_name||'').trim();
+    const init=(prof?.full_name?.[0]||session.user.email?.[0]||'U').toUpperCase();
+    el.innerHTML=`
+      <button class="nav-logout-btn" onclick="(async()=>{await db.auth.signOut();window.location.reload()})()" title="Log out">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+      <div class="nav-avatar">${esc(init)}</div>
+    `;
+  }else{
+    profileLink.href='login.html';
+    el.innerHTML=`<a href="login.html" class="btn-login-top">Log in</a><a href="signup.html" class="btn-signup-top">Sign up</a>`;
+  }
+}
+
+// Category dropdown: built-in product categories + admin categories + any custom ones vendors typed
+async function loadFilters(){
+  const sel=document.getElementById('filter-category');
+  const names=new Set(CAT_LIST);
+  try{
+    const data=await cmCached('cats',async()=>(await db.from('categories').select('name,type')).data||[]);
+    (data||[]).filter(c=>c.name&&(c.type==='product'||c.type==='both')).forEach(c=>names.add(c.name));
+  }catch(e){}
+  try{
+    const {data}=await db.from('products').select('category').eq('status','approved').not('category','is',null).limit(1000);
+    (data||[]).forEach(r=>{if(r.category)names.add(r.category)});
+  }catch(e){}
+  [...names].sort((a,b)=>a==='Other'?1:b==='Other'?-1:a.localeCompare(b)).forEach(n=>{
+    const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);
+  });
+}
+
+// Load products (+ vendor cards when the search matches a vendor name)
+let OFFSET=0;const PAGE_SZ=24;
+async function loadProducts(more){
+  if(more!==true){OFFSET=0;}
+  const grid=document.getElementById('products-grid');
+  const vres=document.getElementById('vendor-results');
+  const ltitle=document.getElementById('listings-title');
+  if(more!==true)grid.innerHTML=Array(8).fill(`
+    <div class="product-card">
+      <div class="skeleton" style="aspect-ratio:1"></div>
+      <div style="padding:10px">
+        <div class="skeleton" style="height:14px;width:80%;margin-bottom:6px"></div>
+        <div class="skeleton" style="height:18px;width:50%;margin-bottom:10px"></div>
+        <div class="skeleton" style="height:32px;width:100%"></div>
+      </div>
+    </div>
+  `).join('');
+
+  const q=document.getElementById('search-input').value.trim();
+  const safe=q.replace(/[,()%*\\"]/g,' ').replace(/\s+/g,' ').trim();
+  const category=document.getElementById('filter-category').value;
+
+  // 1) vendors whose brand name matches
+  let vendors=[];
+  if(safe){
+    try{
+      const {data}=await db.from('vendors').select('*').eq('status','approved').ilike('business_name','%'+safe+'%').limit(6);
+      vendors=data||[];
+    }catch(e){console.warn('vendor search:',e);}
+  }
+
+  // 2) listings: product name match OR any listing from a matched vendor
+  let query=db.from('products')
+    .select('*, vendors(*)')
+    .eq('status','approved')
+    .order('created_at',{ascending:false});
+  if(category)query=query.ilike('category','%'+category+'%');
+  if(safe){
+    const ids=vendors.map(v=>v.id);
+    query=ids.length
+      ?query.or(`product_name.ilike.%${safe}%,vendor_id.in.(${ids.join(',')})`)
+      :query.ilike('product_name','%'+safe+'%');
+  }
+  const {data}=await query.range(OFFSET,OFFSET+PAGE_SZ-1);
+  const results=data||[];
+  OFFSET+=results.length;
+  const moreEl=document.getElementById('more-wrap');if(moreEl)moreEl.innerHTML=results.length===PAGE_SZ?'<button class="btn-more" onclick="this.disabled=true;this.textContent=\'Loading…\';loadProducts(true)">Load more</button>':'';
+
+  document.getElementById('clear-btn').style.display=(q||category)?'flex':'none';
+
+  // vendor cards at the top
+  if(vendors.length){
+    vres.innerHTML='<p class="strip-title">Vendors</p><div class="vendor-list">'+vendors.map(v=>{
+      const n=results.filter(p=>p.vendor_id===v.id).length;
+      const av=v.logo_url?`<img loading="lazy" src="${esc(v.logo_url)}" alt="" onerror="this.remove()">`:esc((v.business_name||'V')[0].toUpperCase());
+      return `<a class="vcard" href="${vendorUrl(v)}">
+        <div class="vav">${av}</div>
+        <div class="vinfo">
+          <p class="vname">${esc(v.business_name)}${v.verified?'<span class="vtick">Verified</span>':''}</p>
+          <p class="vmeta">${n} listing${n===1?'':'s'}${v.vendor_type?' · '+esc(v.vendor_type):''}</p>
+        </div>
+        <span class="vgo">View profile ›</span>
+      </a>`;
+    }).join('')+'</div>';
+  }else vres.innerHTML='';
+  ltitle.style.display=vendors.length?'block':'none';
+
+  if(!results.length&&more===true)return;
+  if(!results.length){
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1">
+      <div class="empty-icon"></div>
+      <p style="font-weight:600;font-size:1rem">${vendors.length?'No live listings from this vendor yet':'No products found'}</p>
+      <p style="font-size:.85rem;margin-top:4px">${esc((q||category)?'Try a different vendor name or category':'Be the first vendor to list a product!')}</p>
+    </div>`;
+    return;
+  }
+
+  results.forEach(p=>{ITEMS[p.id]=p;});
+  const html=results.map(p=>{
+    const hasWA=!!fixWA(p.whatsapp_number||p.vendors?.whatsapp_number||'');
+    const img=p.images&&p.images.length?`<img loading="lazy" src="${esc(p.images[0])}" alt="${esc(p.product_name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="product-img-ph" style="display:none"></div>`:`<div class="product-img-ph"></div>`;
+    return`
+      <div class="product-card" onclick="cmGo('product-details.html?id=${p.id}')">
+        <div class="product-img">${img}</div>
+        <div class="product-info">
+          <p class="product-name">${esc(p.product_name)}</p>
+          <p class="product-price">${fmt(p.price)}</p>
+          <div class="product-meta">
+            ${p.category?`<span class="badge badge-cat">${esc(p.category)}</span>`:''}
+            ${p.location?`<span class="badge badge-loc">${esc(p.location.split('(')[0].trim())}</span>`:''}
+            ${p.vendors?.verified?`<span class="badge badge-verified">✓</span>`:''}
+          </div>
+          ${p.vendors?.business_name?`<p class="vendor-name">by ${esc(p.vendors.business_name)}</p>`:''}
+          <button class="wa-btn" onclick="event.stopPropagation();chatItem('${p.id}')" ${hasWA?'':'style="opacity:.6"'}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            Order on WhatsApp
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  if(more===true)grid.insertAdjacentHTML('beforeend',html);else grid.innerHTML=html;
+}
+
+function chatItem(id){
+  const p=ITEMS[id];if(!p)return;
+  const num=p.whatsapp_number||p.vendors?.whatsapp_number||'';
+  if(!fixWA(num)){alert('Vendor WhatsApp not available');return;}
+  openWA(num,waText(p.vendors?.business_name,p.product_name,fmt(p.price),p.images&&p.images[0]));
+}
+
+// Clear search
+function clearFilters(){
+  document.getElementById('search-input').value='';
+  document.getElementById('filter-category').value='';
+  loadProducts();
+}
+
+// Debounced search (pasting a vendor profile link jumps straight to that vendor)
+document.getElementById('search-input').addEventListener('input',e=>{
+  const m=e.target.value.match(/vendor\.html\?(?:v|id)=([^&\s#]+)/i);
+  if(m){window.location.href='vendor.html?v='+m[1];return;}
+  clearTimeout(searchTimeout);
+  searchTimeout=setTimeout(loadProducts,400);
+});
+document.getElementById('filter-category').addEventListener('change',loadProducts);
+
+// Init (homepage category tiles link here with ?category=...)
+(async()=>{
+  initAuth();
+  await loadFilters();
+  const catParam=new URLSearchParams(window.location.search).get('category');
+  if(catParam){
+    const sel=document.getElementById('filter-category');
+    if(![...sel.options].some(o=>o.value===catParam)){const o=document.createElement('option');o.value=catParam;o.textContent=catParam;sel.appendChild(o);}
+    sel.value=catParam;
+  }
+  loadProducts();
+})();
+</script>
+</body>
+</html>

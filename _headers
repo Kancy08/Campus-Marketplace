@@ -1,0 +1,15 @@
+# Security headers for every page (Netlify)
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'inline-speculation-rules' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://ehcnikpygsesfhzziije.supabase.co wss://ehcnikpygsesfhzziije.supabase.co https://challenges.cloudflare.com; worker-src 'self'; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+
+/sw.js
+  Cache-Control: no-cache
+/lib/*
+  Cache-Control: public, max-age=31536000, immutable
+/IMAGES/*
+  Cache-Control: public, max-age=86400

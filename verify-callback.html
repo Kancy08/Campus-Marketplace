@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Verifying Email — Campus Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/x-icon" href="IMAGES/favicon.ico">
+<link rel="preconnect" href="https://ehcnikpygsesfhzziije.supabase.co" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="lib/supabase.min.js"></script>
+<style>
+  :root{--bg:#F8FAFC;--fg:#111827;--card:#fff;--primary:#2563EB;--muted:#6B7280;--border:#E5E7EB;--success:#10B981;--destructive:#EF4444;--grad:linear-gradient(135deg,#2563EB,#1D4ED8)}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;display:flex;flex-direction:column}
+  a{text-decoration:none;color:inherit}
+  .nav{background:#fff;border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.1rem}
+  .logo-icon{width:30px;height:30px;border-radius:7px;overflow:hidden}
+  .logo span{color:var(--primary)}
+  .page{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+  .card{background:#fff;border-radius:20px;border:1px solid var(--border);padding:40px 28px;width:100%;max-width:400px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center}
+  .spin-lg{width:44px;height:44px;border:3.5px solid #dbeafe;border-top-color:var(--primary);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 20px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  h1{font-size:1.2rem;font-weight:700;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:.86rem;line-height:1.55}
+  .icon{font-size:2.6rem;margin-bottom:14px}
+  .btn-back{display:inline-flex;align-items:center;gap:7px;padding:11px 22px;background:var(--primary);color:#fff;border-radius:11px;font-weight:600;font-size:.85rem;margin-top:18px}
+</style>
+  <link rel="stylesheet" href="cm-extras.css" />
+  <script src="cm-extras.js"></script>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="logo">
+    <div class="logo-icon"><img src="IMAGES/LOGO.png" alt="Campus Market" style="width:32px;height:32px;object-fit:contain;border-radius:8px"/></div>
+    Campus<span>Market</span>
+  </a>
+</nav>
+
+<div class="page">
+  <div class="card">
+    <div id="checking-state">
+      <div class="spin-lg"></div>
+      <h1>Verifying your email…</h1>
+      <p class="sub">Just a second, hang tight.</p>
+    </div>
+
+    <div id="success-state" style="display:none">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;display:block"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg></div>
+      <h1>Email verified!</h1>
+      <p class="sub">Taking you into Campus Market…</p>
+    </div>
+
+    <div id="invalid-state" style="display:none">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;display:block"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg></div>
+      <h1>Link invalid or expired</h1>
+      <p class="sub">This verification link has already been used or has expired. Head back and request a new one from the signup page, or log in if you're already verified.</p>
+      <a href="login.html" class="btn-back">← Back to Login</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const SB_URL='https://ehcnikpygsesfhzziije.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVoY25pa3B5Z3Nlc2ZoenppaWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyOTM0MzcsImV4cCI6MjA5MDg2OTQzN30.CgR_2mDSBURRZHkkTmdOJF7qJnS8LFLnROrYVrxCOEg';
+const db = supabase.createClient(SB_URL, SB_KEY, {auth:{storage:localStorage,persistSession:true,autoRefreshToken:true}});
+
+function show(id){
+  ['checking-state','success-state','invalid-state'].forEach(s=>{
+    const el=document.getElementById(s);
+    if(el)el.style.display = s===id ? 'block' : 'none';
+  });
+}
+
+function goIn(){
+  show('success-state');
+  setTimeout(()=>{ window.location.href='index.html'; }, 1200);
+}
+
+// Supabase auto-processes the access_token in the URL hash and fires SIGNED_IN
+db.auth.onAuthStateChange((event, session) => {
+  if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+    goIn();
+  }
+});
+
+(async function checkSession(){
+  const {data:{session}} = await db.auth.getSession();
+  if (session?.user) { goIn(); return; }
+
+  const hash = window.location.hash;
+  if (!hash || (!hash.includes('access_token') && !hash.includes('error'))) {
+    // No token at all — link was malformed or already consumed
+    setTimeout(async ()=>{
+      const {data:{session:retry}} = await db.auth.getSession();
+      if (retry?.user) { goIn(); } else { show('invalid-state'); }
+    }, 3000);
+    return;
+  }
+
+  if (hash.includes('error')) { show('invalid-state'); return; }
+
+  // Has access_token — give supabase-js a moment to finish processing it
+  setTimeout(async ()=>{
+    const {data:{session: s2}} = await db.auth.getSession();
+    if (s2?.user) { goIn(); } else { show('invalid-state'); }
+  }, 3500);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard — Campus Market</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/x-icon" href="IMAGES/favicon.ico" />
+    <link rel="preconnect" href="https://ehcnikpygsesfhzziije.supabase.co" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="lib/supabase.min.js"></script>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --fg: #111827;
+        --card: #ffffff;
+        --primary: #2563eb;
+        --accent: #f97316;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --secondary: #f1f5f9;
+        --success: #10b981;
+        --destructive: #ef4444;
+        --amber: #f59e0b;
+        --grad: linear-gradient(135deg, #2563eb, #1d4ed8);
+        --sh: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+        --she: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        min-height: 100vh;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        font-family: inherit;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+
+      /* NAV */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-in {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: 1.15rem;
+      }
+      .logo-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--grad);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo span {
+        color: var(--primary);
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .nav-link {
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 0.875rem;
+        transition: color 0.2s;
+      }
+      .nav-link:hover {
+        color: var(--fg);
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn-ghost-nav {
+        padding: 8px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: var(--fg);
+        background: transparent;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.2s;
+      }
+      .btn-ghost-nav:hover {
+        background: var(--secondary);
+      }
+      .nav-logout {
+        padding: 8px;
+        border-radius: 10px;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        transition: background 0.2s;
+      }
+      .nav-logout:hover {
+        background: var(--secondary);
+      }
+      .nav-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .hamburger {
+        display: none;
+        padding: 8px;
+        background: none;
+        border: none;
+        color: var(--fg);
+      }
+      .mob-menu {
+        display: none;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        padding: 16px;
+      }
+      .mob-menu.open {
+        display: block;
+      }
+      .mob-menu a,
+      .mob-menu button {
+        display: block;
+        width: 100%;
+        padding: 10px 0;
+        color: var(--muted);
+        font-weight: 500;
+        background: none;
+        border: none;
+        text-align: left;
+        font-size: 0.95rem;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      @media (max-width: 767px) {
+        .nav-links,
+        .nav-right {
+          display: none;
+        }
+        .hamburger {
+          display: flex;
+        }
+      }
+
+      /* LAYOUT */
+      .page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 32px 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      @media (min-width: 768px) {
+        .page {
+          flex-direction: row;
+          align-items: flex-start;
+        }
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 100%;
+      }
+      @media (min-width: 768px) {
+        .sidebar {
+          width: 220px;
+          flex-shrink: 0;
+          position: sticky;
+          top: 80px;
+        }
+      }
+      .sidebar-card {
+        background: var(--card);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        padding: 16px;
+        box-shadow: var(--sh);
+      }
+      .sidebar-label {
+        font-weight: 700;
+        color: var(--primary);
+        padding: 8px 12px 12px;
+        font-size: 0.95rem;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 0.875rem;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+        transition:
+          background 0.2s,
+          color 0.2s;
+        cursor: pointer;
+        margin-bottom: 2px;
+        font-family: inherit;
+      }
+      .nav-item:hover {
+        background: var(--secondary);
+        color: var(--fg);
+      }
+      .nav-item.active {
+        background: rgba(37, 99, 235, 0.08);
+        color: var(--primary);
+      }
+      .nav-item svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+      @media (max-width: 767px) {
+        .sidebar-card {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 8px;
+          padding: 12px;
+        }
+        .sidebar-label {
+          display: none;
+        }
+        .nav-item {
+          padding: 12px;
+          flex-direction: column;
+          justify-content: center;
+          text-align: center;
+          font-size: 0.7rem;
+          margin-bottom: 0;
+        }
+        .nav-item svg {
+          width: 20px;
+          height: 20px;
+        }
+      }
+
+      /* MAIN */
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+      .tab-section {
+        display: none;
+      }
+      .tab-section.active {
+        display: block;
+      }
+
+      /* STAT CARDS */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        margin-bottom: 8px;
+      }
+      @media (min-width: 640px) {
+        .stats-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .stat-card {
+        background: var(--card);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        padding: 18px;
+        box-shadow: var(--sh);
+      }
+      .stat-card p:first-child {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .stat-val {
+        font-size: 1.75rem;
+        font-weight: 800;
+      }
+
+      /* SECTION HEADER */
+      .sec-hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .sec-hdr h2 {
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
+
+      /* ROW CARD */
+      .row-card {
+        background: var(--card);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: var(--sh);
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 480px) {
+        .row-card {
+          flex-direction: column;
+          text-align: center;
+        }
+      }
+      .row-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .row-thumb {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: var(--secondary);
+        flex-shrink: 0;
+      }
+      .row-thumb-ph {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: var(--secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+      }
+      .row-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .row-name {
+        font-weight: 600;
+        font-size: 0.875rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .row-sub {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .row-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      @media (max-width: 480px) {
+        .row-actions {
+          justify-content: center;
+          width: 100%;
+        }
+      }
+
+      /* BUTTONS */
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: opacity 0.2s;
+      }
+      .btn-primary:hover {
+        opacity: 0.9;
+      }
+      .btn-sm {
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          opacity 0.2s;
+        font-family: inherit;
+      }
+      .btn-approve {
+        background: #f0fdf4;
+        color: #166534;
+      }
+      .btn-approve:hover {
+        background: #dcfce7;
+      }
+      .btn-reject {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+      .btn-reject:hover {
+        background: #fee2e2;
+      }
+      .btn-suspend {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+      .btn-suspend:hover {
+        background: #fee2e2;
+      }
+      .btn-unsuspend {
+        background: #f0fdf4;
+        color: #166534;
+      }
+      .btn-unsuspend:hover {
+        background: #dcfce7;
+      }
+      .btn-verify {
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+      .btn-verify:hover {
+        background: #dbeafe;
+      }
+      .btn-unverify {
+        background: var(--secondary);
+        color: var(--muted);
+      }
+      .btn-unverify:hover {
+        background: var(--border);
+      }
+      .btn-delete {
+        background: #fef2f2;
+        color: #991b1b;
+        padding: 5px;
+        border-radius: 7px;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        transition: background 0.2s;
+      }
+      .btn-delete:hover {
+        background: #fee2e2;
+      }
+      .btn-icon-approve {
+        background: none;
+        border: none;
+        padding: 5px;
+        border-radius: 7px;
+        color: var(--success);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        transition: background 0.2s;
+      }
+      .btn-icon-approve:hover {
+        background: #f0fdf4;
+      }
+      .btn-icon-reject {
+        background: none;
+        border: none;
+        padding: 5px;
+        border-radius: 7px;
+        color: var(--destructive);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        transition: background 0.2s;
+      }
+      .btn-icon-reject:hover {
+        background: #fef2f2;
+      }
+
+      /* BADGES */
+      .badge {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 9999px;
+        white-space: nowrap;
+        display: inline-block;
+      }
+      .badge-approved {
+        background: var(--success);
+        color: #fff;
+      }
+      .badge-pending {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .badge-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge-suspended {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge-sold {
+        background: var(--secondary);
+        color: var(--muted);
+      }
+      .badge-verified {
+        background: var(--success);
+        color: #fff;
+        font-size: 0.7rem;
+        padding: 2px 7px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      /* FORM */
+      .add-form {
+        background: var(--card);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 18px;
+        margin-bottom: 16px;
+        box-shadow: var(--sh);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+      }
+      @media (max-width: 480px) {
+        .add-form {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+      .add-form .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 160px;
+      }
+      @media (max-width: 480px) {
+        .add-form .form-group {
+          min-width: 100%;
+          width: 100%;
+        }
+      }
+      .form-label {
+        font-size: 0.775rem;
+        font-weight: 600;
+      }
+      .input-field {
+        padding: 9px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--fg);
+        font-size: 0.875rem;
+        font-family: inherit;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        appearance: none;
+        width: 100%;
+      }
+      .input-field::placeholder {
+        color: var(--muted);
+      }
+      .input-field:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+      select.input-field {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 24 24' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        padding-right: 30px;
+        cursor: pointer;
+      }
+      .add-form .btn-primary {
+        align-self: flex-end;
+        margin-top: 20px;
+      }
+      @media (max-width: 480px) {
+        .add-form .btn-primary {
+          align-self: stretch;
+          margin-top: 0;
+        }
+      }
+
+      /* EMPTY / SPINNER */
+      .empty {
+        text-align: center;
+        padding: 40px 16px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .page-spinner {
+        width: 36px;
+        height: 36px;
+        border: 4px solid var(--border);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        margin: 60px auto;
+      }
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2.5px solid rgba(255, 255, 255, 0.4);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* TOAST */
+      .toast-wrap {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .toast {
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        max-width: 320px;
+        animation: fadeIn 0.3s ease;
+      }
+      .toast.success {
+        background: var(--success);
+        color: #fff;
+      }
+      .toast.error {
+        background: var(--destructive);
+        color: #fff;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* REPORT CARD */
+      .report-card {
+        background: var(--card);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        padding: 14px;
+        margin-bottom: 10px;
+        box-shadow: var(--sh);
+      }
+      .report-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+      }
+      .report-reason {
+        font-size: 0.875rem;
+        color: var(--fg);
+      }
+
+      /* VENDOR DETAILS MODAL */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .modal-overlay.open {
+        display: flex;
+      }
+      .modal-box {
+        background: #fff;
+        border-radius: 18px;
+        padding: 24px;
+        width: 100%;
+        max-width: 480px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        animation: mfi 0.25s ease;
+      }
+      @keyframes mfi {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .modal-hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .modal-hdr h3 {
+        font-weight: 700;
+        font-size: 1.05rem;
+      }
+      .modal-close {
+        background: none;
+        border: none;
+        padding: 6px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        transition: background 0.2s;
+      }
+      .modal-close:hover {
+        background: var(--secondary);
+      }
+      .modal-row {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .modal-row:last-child {
+        border-bottom: none;
+      }
+      .modal-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .modal-val {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--foreground);
+      }
+      .modal-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+
+      /* VENDOR ACCORDION */
+      .vendor-accordion {
+        background: var(--card);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        margin-bottom: 10px;
+        overflow: hidden;
+        box-shadow: var(--sh);
+        transition: box-shadow 0.2s;
+      }
+      .vendor-accordion:hover {
+        box-shadow: var(--she);
+      }
+      .vendor-acc-hdr {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .vendor-acc-hdr:hover {
+        background: var(--secondary);
+      }
+      .vendor-acc-av {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.88rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .vendor-acc-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .vendor-acc-name {
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .vendor-acc-sub {
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      .vendor-acc-badges {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .vendor-acc-chevron {
+        width: 18px;
+        height: 18px;
+        color: var(--muted);
+        transition: transform 0.25s;
+        flex-shrink: 0;
+      }
+      .vendor-acc-chevron.open {
+        transform: rotate(180deg);
+      }
+      .vendor-acc-body {
+        display: none;
+        border-top: 1px solid var(--border);
+        padding: 12px;
+      }
+      .vendor-acc-body.open {
+        display: block;
+      }
+      .prod-filter-bar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .filter-btn {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: inherit;
+      }
+      .filter-btn.active {
+        background: var(--primary);
+        color: #fff;
+      }
+      .filter-btn:not(.active) {
+        background: var(--secondary);
+        color: var(--muted);
+      }
+      .filter-btn.pending-btn.active {
+        background: var(--amber);
+      }
+      .approve-all-btn {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        background: #f0fdf4;
+        color: var(--success);
+        font-family: inherit;
+        transition: background 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .approve-all-btn:hover {
+        background: #dcfce7;
+      }
+
+      /* ===== ADMIN RESTRUCTURE ===== */
+      .nav-group {
+        font-size: 0.64rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #9ca3af;
+        padding: 14px 12px 6px;
+      }
+      .nav-item span:not(.nav-badge) { flex: 1; }
+      .nav-badge {
+        font-style: normal;
+        font-size: 0.62rem;
+        font-weight: 800;
+        background: var(--destructive);
+        color: #fff;
+        min-width: 18px;
+        height: 18px;
+        border-radius: 9999px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 0 5px;
+      }
+      .nav-badge.amber { background: var(--amber); }
+      @media (max-width: 767px) {
+        .page { padding: 0 0 24px; gap: 0; }
+        .main { padding: 16px 1rem 0; }
+        .sidebar {
+          position: sticky;
+          top: calc(54px + env(safe-area-inset-top, 0px));
+          z-index: 40;
+          background: rgba(248, 250, 252, 0.95);
+          backdrop-filter: blur(10px);
+          border-bottom: 1px solid var(--border);
+        }
+        .sidebar .sidebar-card {
+          display: flex;
+          flex-wrap: nowrap;
+          gap: 6px;
+          overflow-x: auto;
+          padding: 10px 1rem;
+          border: none;
+          border-radius: 0;
+          box-shadow: none;
+          background: transparent;
+          scrollbar-width: none;
+        }
+        .sidebar .sidebar-card::-webkit-scrollbar { display: none; }
+        .sidebar .nav-group { display: none; }
+        .sidebar .nav-item {
+          flex-direction: row;
+          width: auto;
+          flex-shrink: 0;
+          white-space: nowrap;
+          padding: 8px 14px;
+          border-radius: 9999px;
+          background: #fff;
+          border: 1px solid var(--border);
+          font-size: 0.78rem;
+          font-weight: 600;
+          gap: 6px;
+        }
+        .sidebar .nav-item.active {
+          background: var(--primary);
+          color: #fff;
+          border-color: var(--primary);
+        }
+        .sidebar .nav-item svg { width: 15px; height: 15px; }
+        .sidebar .nav-item span:not(.nav-badge) { flex: none; }
+      }
+
+      /* attention cards */
+      .attn-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .attn-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--amber);
+        border-radius: 14px;
+        padding: 14px 16px;
+        box-shadow: var(--sh);
+        cursor: pointer;
+        text-align: left;
+        font-family: inherit;
+        transition: transform 0.15s, box-shadow 0.15s;
+      }
+      .attn-card:hover { transform: translateY(-1px); box-shadow: var(--she); }
+      .attn-card.red { border-left-color: var(--destructive); }
+      .attn-card.green { border-left-color: var(--success); cursor: default; }
+      .attn-card b { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+      .attn-card small { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+      .attn-card .go { margin-left: auto; color: var(--muted); font-size: 1.1rem; }
+
+      /* toolbar (search + filters) */
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+        align-items: center;
+      }
+      .toolbar .input-field { flex: 1; min-width: 180px; max-width: 360px; }
+      .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+      .chip {
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--muted);
+        border-radius: 9999px;
+        padding: 6px 13px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        font-family: inherit;
+      }
+      .chip.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+      .chip i { font-style: normal; opacity: 0.8; margin-left: 4px; }
+
+      /* reports */
+      .rp {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 12px;
+        box-shadow: var(--sh);
+      }
+      .rp.open { border-left: 4px solid var(--destructive); }
+      .rp-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+      .rp-type {
+        font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+        padding: 3px 9px; border-radius: 9999px; background: var(--secondary); color: var(--fg);
+      }
+      .rp-date { margin-left: auto; font-size: 0.72rem; color: var(--muted); }
+      .rp-reason { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; }
+      .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+      @media (max-width: 560px) { .rp-grid { grid-template-columns: 1fr; } }
+      .rp-box { background: var(--secondary); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+      .rp-box small { display: block; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
+      .rp-box p { font-size: 0.82rem; font-weight: 600; overflow-wrap: anywhere; }
+      .rp-box p span { display: block; font-size: 0.74rem; font-weight: 500; color: var(--muted); }
+      .rp-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+      .badge-resolved { background: #dcfce7; color: #166534; }
+      .badge-dismissed { background: var(--secondary); color: var(--muted); }
+      .badge-reviewed { background: #dbeafe; color: #1e40af; }
+    </style>
+    <link rel="stylesheet" href="cm-extras.css" />
+  <script src="cm-extras.js"></script>
+</head>
+  <body class="cm-has-topbar">
+    <div class="cm-topbar" id="cm-topbar">
+      <a href="index.html" class="cm-tb-btn" title="Home" aria-label="Home"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
+      <button type="button" class="cm-tb-btn out" onclick="logout()" title="Log out" aria-label="Log out"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+    </div>
+
+    <!-- PAGE -->
+    <div class="page">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="sidebar-card">
+          <p class="sidebar-label">Admin Panel</p>
+          <button class="nav-item active" data-tab="overview" onclick="switchTab('overview', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" > <rect x="3" y="3" width="7" height="7" /> <rect x="14" y="3" width="7" height="7" /> <rect x="3" y="14" width="7" height="7" /> <rect x="14" y="14" width="7" height="7" /> </svg>
+            <span>Overview</span>
+          </button>
+          <p class="nav-group">Moderation</p>
+          <button class="nav-item" data-tab="reports" onclick="switchTab('reports', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" > <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /> <line x1="4" y1="22" x2="4" y2="15" /> </svg>
+            <span>Reports</span><em class="nav-badge" id="nb-reports">0</em>
+          </button>
+          <button class="nav-item" data-tab="notices" onclick="switchTab('notices', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+            <span>Notices &amp; tools</span>
+          </button>
+          <button class="nav-item" data-tab="vendors" onclick="switchTab('vendors', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" > <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /> </svg>
+            <span>Vendors</span><em class="nav-badge amber" id="nb-vendors">0</em>
+          </button>
+          <button class="nav-item" data-tab="products" onclick="switchTab('products', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" > <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /> </svg>
+            <span>Products</span><em class="nav-badge amber" id="nb-products">0</em>
+          </button>
+          <button class="nav-item" data-tab="services" onclick="switchTab('services', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" > <rect x="2" y="7" width="20" height="14" rx="2" /> <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" /> </svg>
+            <span>Services</span><em class="nav-badge amber" id="nb-services">0</em>
+          </button>
+          <p class="nav-group">People &amp; money</p>
+          <button class="nav-item" data-tab="users" onclick="switchTab('users', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" > <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M23 21v-2a4 4 0 00-3-3.87" /> <path d="M16 3.13a4 4 0 010 7.75" /> </svg>
+            <span>Users</span>
+          </button>
+          <button class="nav-item" data-tab="payments" onclick="switchTab('payments', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" > <rect x="1" y="4" width="22" height="16" rx="2" /> <line x1="1" y1="10" x2="23" y2="10" /> </svg>
+            <span>Payments</span><em class="nav-badge amber" id="nb-payments">0</em>
+          </button>
+          <button class="nav-item" data-tab="referrals" onclick="switchTab('referrals', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" > <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M23 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /> </svg>
+            <span>Referrals</span>
+          </button>
+          <p class="nav-group">Setup</p>
+          <button class="nav-item" data-tab="categories" onclick="switchTab('categories', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" > <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /> </svg>
+            <span>Categories</span>
+          </button>
+          <button class="nav-item" data-tab="schools" onclick="switchTab('schools', this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" > <path d="M22 10v6M2 10l10-5 10 5-10 5z" /> <path d="M6 12v5c3 3 9 3 12 0v-5" /> </svg>
+            <span>Schools</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <div class="main">
+        <div class="page-spinner" id="page-loader"></div>
+
+        <!-- OVERVIEW -->
+        <div class="tab-section" id="tab-overview">
+          <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 6px">
+            Admin Overview
+          </h2>
+          <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 16px">
+            What needs you right now, then the numbers.
+          </p>
+          <div class="attn-grid" id="attention"></div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <p>Total Users</p>
+              <p class="stat-val" id="st-users" style="color: var(--primary)">
+                0
+              </p>
+            </div>
+            <div class="stat-card">
+              <p>Vendors</p>
+              <p class="stat-val" id="st-vendors" style="color: var(--accent)">
+                0
+              </p>
+            </div>
+            <div class="stat-card">
+              <p>Products</p>
+              <p
+                class="stat-val"
+                id="st-products"
+                style="color: var(--success)"
+              >
+                0
+              </p>
+            </div>
+            <div class="stat-card">
+              <p>Services</p>
+              <p
+                class="stat-val"
+                id="st-services"
+                style="color: var(--primary)"
+              >
+                0
+              </p>
+            </div>
+            <div class="stat-card">
+              <p>Pending</p>
+              <p class="stat-val" id="st-pending" style="color: var(--amber)">
+                0
+              </p>
+            </div>
+            <div class="stat-card">
+              <p>Approved</p>
+              <p
+                class="stat-val"
+                id="st-approved"
+                style="color: var(--success)"
+              >
+                0
+              </p>
+            </div>
+            <div class="stat-card">
+              <p>Rejected</p>
+              <p
+                class="stat-val"
+                id="st-rejected"
+                style="color: var(--destructive)"
+              >
+                0
+              </p>
+            </div>
+            <div class="stat-card">
+              <p>Reports</p>
+              <p
+                class="stat-val"
+                id="st-reports"
+                style="color: var(--destructive)"
+              >
+                0
+              </p>
+            </div>
+          </div>
+
+          <!-- Slot Tracker -->
+          <div
+            style="
+              background: #fff;
+              border-radius: 14px;
+              border: 1px solid var(--border);
+              padding: 18px;
+              margin-top: 14px;
+              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            "
+          >
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 12px;
+                flex-wrap: wrap;
+                gap: 8px;
+              "
+            >
+              <p style="font-weight: 700; font-size: 0.9rem">
+Vendor Slot Tracker
+              </p>
+              <span style="font-size: 0.7rem; color: var(--muted)"
+                >Free: 1–50 · Paid: 51+</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                gap: 10px;
+                margin-bottom: 12px;
+                flex-wrap: wrap;
+              "
+            >
+              <div
+                style="
+                  flex: 1;
+                  background: rgba(16, 185, 129, 0.08);
+                  border: 1px solid rgba(16, 185, 129, 0.2);
+                  border-radius: 10px;
+                  padding: 12px;
+                  text-align: center;
+                  min-width: 70px;
+                "
+              >
+                <p
+                  style="
+                    font-size: 1.5rem;
+                    font-weight: 800;
+                    color: var(--success);
+                  "
+                  id="free-slots-used"
+                >
+                  —
+                </p>
+                <p style="font-size: 0.68rem; color: var(--muted)">
+                  Free slots used
+                </p>
+              </div>
+              <div
+                style="
+                  flex: 1;
+                  background: rgba(245, 158, 11, 0.08);
+                  border: 1px solid rgba(245, 158, 11, 0.2);
+                  border-radius: 10px;
+                  padding: 12px;
+                  text-align: center;
+                  min-width: 70px;
+                "
+              >
+                <p
+                  style="
+                    font-size: 1.5rem;
+                    font-weight: 800;
+                    color: var(--amber);
+                  "
+                  id="free-slots-left"
+                >
+                  —
+                </p>
+                <p style="font-size: 0.68rem; color: var(--muted)">
+                  Free slots left
+                </p>
+              </div>
+              <div
+                style="
+                  flex: 1;
+                  background: rgba(37, 99, 235, 0.08);
+                  border: 1px solid rgba(37, 99, 235, 0.2);
+                  border-radius: 10px;
+                  padding: 12px;
+                  text-align: center;
+                  min-width: 70px;
+                "
+              >
+                <p
+                  style="
+                    font-size: 1.5rem;
+                    font-weight: 800;
+                    color: var(--primary);
+                  "
+                  id="paid-vendors"
+                >
+                  —
+                </p>
+                <p style="font-size: 0.68rem; color: var(--muted)">
+                  Paid vendors
+                </p>
+              </div>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 4px;
+              "
+            >
+              <span style="font-size: 0.7rem; color: var(--muted)"
+                >Free slot usage</span
+              >
+              <span
+                style="
+                  font-size: 0.7rem;
+                  font-weight: 600;
+                  color: var(--success);
+                "
+                id="slot-pct"
+                >0%</span
+              >
+            </div>
+            <div
+              style="
+                height: 6px;
+                background: #e5e7eb;
+                border-radius: 9999px;
+                overflow: hidden;
+                margin-bottom: 6px;
+              "
+            >
+              <div
+                id="slot-bar"
+                style="
+                  height: 100%;
+                  background: linear-gradient(
+                    90deg,
+                    var(--success),
+                    var(--amber)
+                  );
+                  border-radius: 9999px;
+                  transition: width 0.5s ease;
+                  width: 0%;
+                "
+              ></div>
+            </div>
+            <p style="font-size: 0.68rem; color: var(--muted)">
+              50 free slots total · Slot 51+ pays ₦5,000 one-time (lifetime) via Paystack
+            </p>
+            <p
+              style="font-size: 0.68rem; color: var(--muted); margin-top: 6px"
+              id="last-updated"
+            ></p>
+          </div>
+
+          <!-- Quick actions -->
+          <div
+            style="
+              background: #fff;
+              border-radius: 14px;
+              border: 1px solid var(--border);
+              padding: 16px;
+              margin-top: 12px;
+              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            "
+          >
+            <p
+              style="font-weight: 700; font-size: 0.85rem; margin-bottom: 10px"
+            >
+Quick Actions
+            </p>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button
+                onclick="
+                  switchTab(
+                    'vendors',
+                    null,
+                  )
+                "
+                style="
+                  background: var(--primary);
+                  color: #fff;
+                  border: none;
+                  padding: 7px 13px;
+                  border-radius: 9px;
+                  font-weight: 600;
+                  font-size: 0.75rem;
+                  cursor: pointer;
+                  font-family: inherit;
+                "
+              >
+Vendors
+              </button>
+              <button
+                onclick="
+                  switchTab(
+                    'products',
+                    null,
+                  )
+                "
+                style="
+                  background: var(--accent);
+                  color: #fff;
+                  border: none;
+                  padding: 7px 13px;
+                  border-radius: 9px;
+                  font-weight: 600;
+                  font-size: 0.75rem;
+                  cursor: pointer;
+                  font-family: inherit;
+                "
+              >
+Products
+              </button>
+              <button
+                onclick="
+                  switchTab(
+                    'reports',
+                    null,
+                  )
+                "
+                style="
+                  background: var(--destructive);
+                  color: #fff;
+                  border: none;
+                  padding: 7px 13px;
+                  border-radius: 9px;
+                  font-weight: 600;
+                  font-size: 0.75rem;
+                  cursor: pointer;
+                  font-family: inherit;
+                "
+              >
+Reports
+              </button>
+              <button
+                onclick="loadAll()"
+                style="
+                  background: var(--sec);
+                  color: var(--fg);
+                  border: none;
+                  padding: 7px 13px;
+                  border-radius: 9px;
+                  font-weight: 600;
+                  font-size: 0.75rem;
+                  cursor: pointer;
+                  font-family: inherit;
+                "
+              >
+Refresh
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- USERS -->
+        <!-- NOTICES & TOOLS -->
+        <div class="tab-section" id="tab-notices">
+          <h2 style="font-size:1.35rem;font-weight:700;margin-bottom:4px">Notices &amp; tools</h2>
+          <p style="font-size:.8rem;color:var(--muted);margin-bottom:16px">Message vendors, edit the welcome message, remove bad listings fast, export your data.</p>
+          <style>.nt-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}.nt-card h3{font-size:.95rem;font-weight:800;margin-bottom:10px}.nt-in{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:.85rem;margin-bottom:8px;background:#fff}.nt-btn{background:var(--primary,#2563EB);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.82rem;cursor:pointer}.nt-btn.sec{background:#f3f4f6;color:#111827}.nt-btn.red{background:#dc2626}.nt-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:.8rem}.nt-row:last-child{border-bottom:none}.nt-row img{width:42px;height:42px;border-radius:8px;object-fit:cover;background:#f1f5f9;flex:none}</style>
+
+          <div class="nt-card"><h3>Send a notice</h3>
+            <select id="nt-target" class="nt-in"><option value="">All vendors (broadcast)</option></select>
+            <select id="nt-kind" class="nt-in"><option value="info">Info</option><option value="warning">Warning</option><option value="payment">Payment / activation</option></select>
+            <input id="nt-title" class="nt-in" maxlength="120" placeholder="Title (e.g. Important update)"/>
+            <textarea id="nt-body" class="nt-in" rows="4" maxlength="1000" placeholder="Message (max 1000 characters). Vendors never see who reported them."></textarea>
+            <button class="nt-btn" onclick="sendNotice()">Send notice</button>
+          </div>
+
+          <div class="nt-card"><h3>Welcome message for new vendors</h3>
+            <input id="wl-title" class="nt-in" maxlength="120" placeholder="Title"/>
+            <textarea id="wl-body" class="nt-in" rows="4" maxlength="1000" placeholder="Message"></textarea>
+            <button class="nt-btn" onclick="saveWelcome()">Save welcome message</button>
+            <p style="font-size:.72rem;color:var(--muted);margin-top:8px">Sent automatically as a notice when a vendor signs up.</p>
+          </div>
+
+          <div class="nt-card"><h3>Quick actions</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="nt-btn" onclick="approveEverythingPending()">Approve all pending listings</button>
+              <button class="nt-btn sec" onclick="exportAllData()">Export all data</button>
+            </div>
+            <p style="font-size:.72rem;color:var(--muted);margin-top:8px">Listings hidden by reports are skipped. The export has users, vendors, listings, reports, saved items and payments (no passwords).</p>
+            <p id="nt-msg" style="font-size:.78rem;margin-top:6px"></p>
+          </div>
+
+          <div class="nt-card"><h3>Newest listings</h3><div id="nt-feed"></div></div>
+        </div>
+
+        <div class="tab-section" id="tab-users">
+          <div class="sec-hdr">
+            <h2 id="users-title">Users</h2>
+            <span style="font-size: 0.75rem; color: var(--muted)"
+              >Tap a user to see full details</span
+            >
+          </div>
+          <div class="toolbar">
+            <input class="input-field" id="users-q" placeholder="Search name, email, school…" oninput="renderUsers()" />
+            <div class="chips" id="users-chips"></div>
+          </div>
+          <div id="users-list"><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div></div>
+        </div>
+
+        <!-- VENDORS -->
+        <div class="tab-section" id="tab-vendors">
+          <div class="sec-hdr"><h2 id="vendors-title">Vendors</h2></div>
+          <div class="toolbar">
+            <input class="input-field" id="vendors-q" placeholder="Search brand name or WhatsApp…" oninput="renderVendors()" />
+            <div class="chips" id="vendors-chips"></div>
+          </div>
+          <div id="vendors-list"><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div></div>
+        </div>
+
+        <!-- PRODUCTS -->
+        <div class="tab-section" id="tab-products">
+          <div class="sec-hdr">
+            <h2 id="products-title">Products</h2>
+            <span style="font-size: 0.72rem; color: var(--muted)"
+              >☆ = Pin to homepage</span
+            >
+          </div>
+          <div id="products-list"><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div></div>
+        </div>
+
+        <!-- SERVICES -->
+        <div class="tab-section" id="tab-services">
+          <div class="sec-hdr"><h2 id="services-title">Services</h2></div>
+          <div id="services-list"><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div><div class="ps-row" style="gap:12px"><div class="cm-sk" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="cm-sk" style="height:13px;width:45%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:65%"></div></div></div></div>
+        </div>
+
+        <!-- REPORTS -->
+        <div class="tab-section" id="tab-reports">
+          <div class="sec-hdr"><h2 id="reports-title">Reports</h2></div>
+          <div class="toolbar">
+            <div class="chips" id="reports-chips"></div>
+          </div>
+          <div id="reports-list"></div>
+        </div>
+
+        <!-- CATEGORIES -->
+        <div class="tab-section" id="tab-categories">
+          <div class="sec-hdr"><h2>Categories</h2></div>
+          <form class="add-form" onsubmit="addCategory(event)">
+            <div class="form-group">
+              <label class="form-label">Name</label
+              ><input
+                class="input-field"
+                id="cat-name"
+                required
+                placeholder="e.g. Electronics"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Type</label>
+              <select class="input-field" id="cat-type">
+                <option value="product">Product</option>
+                <option value="service">Service</option>
+                <option value="both">Both</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Icon (emoji)</label
+              ><input
+                class="input-field"
+                id="cat-icon"
+                placeholder=""
+                style="width: 80px"
+              />
+            </div>
+            <button type="submit" class="btn-primary">Add</button>
+          </form>
+          <div id="categories-list"></div>
+        </div>
+
+        <!-- PAYMENTS TAB (Paystack) -->
+        <div class="tab-section" id="tab-payments">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+            <div>
+              <h2 style="font-size:1.35rem;font-weight:700">Payments</h2>
+              <p style="font-size:.8rem;color:var(--muted);margin-top:3px">Vendor subscriptions paid through Paystack, plus your Paystack balance</p>
+            </div>
+            <button onclick="loadPaystack(true)" id="ps-refresh" style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 14px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit">↻ Refresh</button>
+          </div>
+
+          <div id="ps-stats" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px">
+            <div class="ps-card ps-main"><span>Paystack balance</span><b id="ps-bal">—</b><em id="ps-bal-sub">Available to settle</em></div>
+            <div class="ps-card"><span>Subscription revenue</span><b id="ps-rev">—</b><em id="ps-rev-sub">All successful payments</em></div>
+            <div class="ps-card"><span>Paid vendors</span><b id="ps-cnt">—</b><em>Successful payments</em></div>
+            <div class="ps-card"><span>This month</span><b id="ps-month">—</b><em id="ps-month-sub">&nbsp;</em></div>
+          </div>
+          <style>
+            .cm-sk{background:linear-gradient(90deg,#f0f0f0 25%,#e6e6e6 50%,#f0f0f0 75%);background-size:200% 100%;animation:cmsh 1.4s infinite;border-radius:6px}@keyframes cmsh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+            .ps-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+            .ps-card span{font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+            .ps-card b{font-size:1.3rem;font-weight:800}.ps-card em{font-style:normal;font-size:.7rem;color:var(--muted)}
+            .ps-main{background:linear-gradient(135deg,#2563EB,#1D4ED8);border:none;color:#fff;box-shadow:0 12px 26px -12px rgba(37,99,235,.6)}
+            .ps-main span,.ps-main em{color:rgba(255,255,255,.85)}
+            @media(min-width:900px){#ps-stats{grid-template-columns:repeat(4,1fr)!important}}
+            .ps-row{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+            .ps-amt{font-weight:800;font-size:.92rem}
+            .ps-pill{font-size:.66rem;font-weight:700;padding:3px 9px;border-radius:9999px}
+            .ps-ok{background:#dcfce7;color:#166534}.ps-fail{background:#fee2e2;color:#991b1b}.ps-wait{background:#fef3c7;color:#92400e}
+          </style>
+
+          <div id="ps-msg"></div>
+
+          <p style="font-weight:700;font-size:.9rem;margin:6px 0 10px">Recent Paystack payments</p>
+          <div id="ps-list"><div class="ps-row"><div style="flex:1"><div class="cm-sk" style="height:13px;width:50%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:70%"></div></div><div class="cm-sk" style="height:16px;width:60px"></div></div></div>
+
+          <div style="margin:26px 0 10px;display:flex;align-items:center;gap:8px">
+            <p style="font-weight:700;font-size:.9rem">Awaiting activation</p>
+            <span id="pending-vendor-count" style="background:var(--destructive);color:#fff;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:9999px">0</span>
+          </div>
+          <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px">Vendors who pay through Paystack are activated automatically. Anyone still listed here has not completed payment (or is a free-slot vendor waiting for approval) — approve them manually only when you're sure.</p>
+          <div id="pending-vendors-payment-list"></div>
+        </div>
+
+        <div class="tab-section" id="tab-schools">
+          <div class="sec-hdr"><h2>Schools / Campuses</h2></div>
+          <form class="add-form" onsubmit="addSchool(event)">
+            <div class="form-group">
+              <label class="form-label">School Name</label
+              ><input
+                class="input-field"
+                id="sch-name"
+                required
+                placeholder="e.g. University of Lagos"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Location</label
+              ><input
+                class="input-field"
+                id="sch-location"
+                placeholder="e.g. Lagos"
+              />
+            </div>
+            <button type="submit" class="btn-primary">Add</button>
+          </form>
+          <div id="schools-list"></div>
+        </div>
+
+        <!-- ══ REFERRALS TAB ══ -->
+        <div class="tab-section" id="tab-referrals">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              margin-bottom: 18px;
+              flex-wrap: wrap;
+              gap: 10px;
+            "
+          >
+            <h2 style="font-size: 1.35rem; font-weight: 700">
+Referral Leaderboard
+            </h2>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <span
+                style="
+                  font-size: 0.78rem;
+                  color: var(--muted);
+                  background: var(--secondary);
+                  padding: 4px 12px;
+                  border-radius: 9999px;
+                "
+                >Vendors with 10+ paid referrals</span
+              >
+              <button
+                onclick="renderReferrals()"
+                style="
+                  background: var(--primary);
+                  color: #fff;
+                  border: none;
+                  border-radius: 10px;
+                  padding: 7px 14px;
+                  font-size: 0.78rem;
+                  font-weight: 700;
+                  cursor: pointer;
+                "
+              >
+                ↻ Refresh
+              </button>
+            </div>
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+              gap: 12px;
+              margin-bottom: 20px;
+            "
+          >
+            <div
+              style="
+                background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+                border: 1.5px solid #bbf7d0;
+                border-radius: 14px;
+                padding: 14px 16px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+              "
+            >
+              
+              <div>
+                <p style="font-size: 0.73rem; font-weight: 700; color: #166534">
+                  100 referrals
+                </p>
+                <p style="font-size: 1.05rem; font-weight: 800; color: #16a34a">
+                  ₦100,000 reward
+                </p>
+              </div>
+            </div>
+            <div
+              style="
+                background: linear-gradient(135deg, #fffbeb, #fef3c7);
+                border: 1.5px solid #fde68a;
+                border-radius: 14px;
+                padding: 14px 16px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+              "
+            >
+              
+              <div>
+                <p style="font-size: 0.73rem; font-weight: 700; color: #92400e">
+                  50 referrals
+                </p>
+                <p style="font-size: 1.05rem; font-weight: 800; color: #d97706">
+                  ₦50,000 reward
+                </p>
+              </div>
+            </div>
+            <div
+              style="
+                background: linear-gradient(135deg, #eff6ff, #dbeafe);
+                border: 1.5px solid #bfdbfe;
+                border-radius: 14px;
+                padding: 14px 16px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+              "
+            >
+              
+              <div>
+                <p style="font-size: 0.73rem; font-weight: 700; color: #1e40af">
+                  10+ referrals
+                </p>
+                <p style="font-size: 0.88rem; font-weight: 700; color: #2563eb">
+                  On the board
+                </p>
+              </div>
+            </div>
+          </div>
+          <div id="referrals-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-wrap" id="toasts"></div>
+
+    <script>
+      const SUPABASE_URL = "https://ehcnikpygsesfhzziije.supabase.co";
+      const SUPABASE_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVoY25pa3B5Z3Nlc2ZoenppaWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyOTM0MzcsImV4cCI6MjA5MDg2OTQzN30.CgR_2mDSBURRZHkkTmdOJF7qJnS8LFLnROrYVrxCOEg";
+      const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: {
+          storage: localStorage,
+          persistSession: true,
+          autoRefreshToken: true,
+        },
+      });
+
+      let USERS = [],
+        VENDORS = [],
+        PRODUCTS = [],
+        SERVICES = [],
+        REPORTS = [],
+        CATEGORIES = [],
+        SCHOOLS = [];
+      let ADMIN_IDS = new Set(),
+        ME_ID = null;
+
+      function toast(msg, type = "success") {
+        const w = document.getElementById("toasts");
+        const t = document.createElement("div");
+        t.className = `toast ${type}`;
+        t.textContent = msg;
+        w.appendChild(t);
+        setTimeout(() => t.remove(), 4000);
+      }
+
+      function esc(v) {
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // JSON string literal that is safe inside a double-quoted onclick="…" attribute
+      function jsq(v) {
+        return esc(JSON.stringify(String(v == null ? "" : v)));
+      }
+
+      function switchTab(name, btn) {
+        if (!document.getElementById("tab-" + name)) name = "overview";
+        document
+          .querySelectorAll(".tab-section")
+          .forEach((s) => s.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+        document.getElementById("tab-" + name).classList.add("active");
+        try { history.replaceState(null, "", "#" + name); } catch (e) {}
+        if (name === "notices" && typeof initNotices === "function") initNotices();
+        if (name === "payments" && typeof loadPaystack === "function" && typeof VENDORS !== "undefined") loadPaystack();
+        const act = document.querySelector('.nav-item[data-tab="' + name + '"]');
+        if (act && act.scrollIntoView)
+          act.scrollIntoView({ block: "nearest", inline: "center" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function statusBadge(s) {
+        const map = {
+          approved: "badge-approved",
+          pending: "badge-pending",
+          rejected: "badge-rejected",
+          suspended: "badge-suspended",
+          sold: "badge-sold",
+          resolved: "badge-resolved",
+          dismissed: "badge-dismissed",
+          reviewed: "badge-reviewed",
+        };
+        return `<span class="badge ${map[s] || ""}">${s}</span>`;
+      }
+
+      function fmt(n) {
+        return "₦" + Number(n).toLocaleString("en-NG");
+      }
+
+      async function logout() {
+        await db.auth.signOut();
+        window.location.href = "index.html";
+      }
+
+      // ── NAV BADGES + ATTENTION PANEL ──
+      function openReportsCount() {
+        return REPORTS.filter((r) => !["resolved", "dismissed"].includes(r.status)).length;
+      }
+      function setBadge(tab, n) {
+        const el = document.getElementById("nb-" + tab);
+        if (!el) return;
+        el.textContent = n > 99 ? "99+" : n;
+        el.style.display = n > 0 ? "inline-flex" : "none";
+      }
+      function updateBadges() {
+        setBadge("reports", openReportsCount());
+        setBadge("vendors", VENDORS.filter((v) => v.status === "pending").length);
+        setBadge("products", PRODUCTS.filter((x) => x.status === "pending").length);
+        setBadge("services", SERVICES.filter((x) => x.status === "pending").length);
+        setBadge("payments", VENDORS.filter((v) => v.status === "pending").length);
+      }
+      function renderAttention() {
+        const el = document.getElementById("attention");
+        if (!el) return;
+        const items = [
+          { n: openReportsCount(), label: "Open reports", tab: "reports", cls: "red" },
+          { n: VENDORS.filter((v) => v.status === "pending").length, label: "Vendors awaiting approval", tab: "vendors", cls: "" },
+          { n: PRODUCTS.filter((x) => x.status === "pending").length, label: "Products to review", tab: "products", cls: "" },
+          { n: SERVICES.filter((x) => x.status === "pending").length, label: "Services to review", tab: "services", cls: "" },
+        ].filter((i) => i.n > 0);
+        if (!items.length) {
+          el.innerHTML = '<div class="attn-card green"><div><b style="font-size:1rem">All caught up</b><small>Nothing is waiting for review.</small></div></div>';
+          return;
+        }
+        el.innerHTML = items
+          .map((i) => `<button class="attn-card ${i.cls}" onclick="switchTab('${i.tab}')"><b>${i.n}</b><div><span style="font-weight:700;font-size:.85rem">${i.label}</span><small>Tap to review</small></div><span class="go">›</span></button>`)
+          .join("");
+      }
+
+      // chip filters
+      const FILTERS = { users: "all", vendors: "all", reports: "open" };
+      function setFilter(group, val) {
+        FILTERS[group] = val;
+        if (group === "users") renderUsers();
+        else if (group === "vendors") renderVendors();
+        else renderReports();
+      }
+      function paintChips(group, opts) {
+        const el = document.getElementById(group + "-chips");
+        if (!el) return;
+        el.innerHTML = opts
+          .map((o) => `<button class="chip ${FILTERS[group] === o.v ? "on" : ""}" onclick="setFilter('${group}','${o.v}')">${o.l}<i>${o.n}</i></button>`)
+          .join("");
+      }
+
+      // ── REFERRAL LEADERBOARD ──
+      function renderReferrals() {
+        const el = document.getElementById("referrals-list");
+        if (!el) return;
+        // Use referral_count column (trigger-maintained) with fallback to counting referred_by
+        const countMap = {};
+        VENDORS.forEach((v) => {
+          if (v.referred_by)
+            countMap[v.referred_by] = (countMap[v.referred_by] || 0) + 1;
+        });
+        const leaderboard = VENDORS.map((v) => ({
+          ...v,
+          _rc: v.referral_count || countMap[v.id] || 0,
+        }))
+          .filter((v) => v._rc >= 10)
+          .sort((a, b) => b._rc - a._rc);
+
+        if (!leaderboard.length) {
+          el.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted)"><p style="font-weight:600;margin-bottom:6px">No vendors with 10+ referrals yet</p><p style="font-size:.82rem">Once vendors refer 10+ paid vendors, they'll appear here ranked from highest to lowest.</p></div>`;
+          return;
+        }
+        const medals = ["#1", "#2", "#3"];
+        el.innerHTML = leaderboard
+          .map((v, i) => {
+            const rc = v._rc;
+            const reward =
+              rc >= 100
+                ? "₦100,000 reward reached!"
+                : rc >= 50
+                  ? "₦50,000 reward reached!"
+                  : "Building towards ₦50,000...";
+            const barPct = Math.min((rc / 100) * 100, 100);
+            const barColor =
+              rc >= 100 ? "#16a34a" : rc >= 50 ? "#d97706" : "#2563eb";
+            const cardBg =
+              i === 0
+                ? "background:linear-gradient(135deg,#fef9c3,#fef9e7);border:2px solid #fde047"
+                : i === 1
+                  ? "background:linear-gradient(135deg,#f8fafc,#e2e8f0);border:2px solid #cbd5e1"
+                  : i === 2
+                    ? "background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #fdba74"
+                    : "background:var(--card);border:1px solid var(--border)";
+            return `<div style="${cardBg};border-radius:16px;padding:16px 18px;margin-bottom:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="font-size:1.9rem;width:36px;text-align:center">${medals[i] || "#" + (i + 1)}</div>
+      <div style="flex:1;min-width:150px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+          <p style="font-weight:700;font-size:.95rem">${esc(v.business_name || "Unknown Vendor")}</p>
+          ${v.verified ? '<span style="background:#dcfce7;color:#16a34a;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:9999px">Verified</span>' : ""}
+        </div>
+        <p style="font-size:.75rem;color:var(--muted);margin-bottom:8px">${v.referral_code || "No code"} · Slot #${v.vendor_slot_number || "?"}</p>
+        <div style="height:7px;background:var(--secondary);border-radius:9999px;overflow:hidden;margin-bottom:4px">
+          <div style="height:100%;width:${barPct}%;background:${barColor};border-radius:9999px"></div>
+        </div>
+        <p style="font-size:.72rem;color:${barColor};font-weight:600">${reward}</p>
+      </div>
+      <div style="text-align:center;min-width:64px;background:var(--secondary);border-radius:12px;padding:10px 14px">
+        <p style="font-size:1.9rem;font-weight:800;color:${barColor};line-height:1.1">${rc}</p>
+        <p style="font-size:.68rem;color:var(--muted);font-weight:600">referrals</p>
+      </div>
+      ${v.whatsapp_number ? `<button onclick="openWA(${jsq(v.whatsapp_number)},${jsq("Hello "+(v.business_name || "")+"! Congrats on your referrals on Campus Market")})" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:.72rem;font-weight:700;cursor:pointer">WA</button>` : ""}
+    </div>`;
+          })
+          .join("");
+      }
+
+      // ── INIT ──
+      async function init() {
+        const {
+          data: { session },
+        } = await db.auth.getSession();
+        if (!session) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        const { data: roleData } = await db
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", session.user.id)
+          .single();
+        if (roleData?.role !== "admin") {
+          window.location.href = "index.html";
+          return;
+        }
+
+        ME_ID = session.user.id;
+        ADMIN_IDS.add(ME_ID);
+
+        try {
+          await loadAll();
+        } catch (e) {
+          console.error(e);
+        }
+        document.getElementById("page-loader").style.display = "none";
+        switchTab((location.hash || "#overview").slice(1), null);
+      }
+
+
+      let PS_LOADED = false;
+      const PS_NAIRA = (k) => "₦" + (Number(k || 0) / 100).toLocaleString("en-NG", { maximumFractionDigits: 2 });
+      async function loadPaystack(force) {
+        if (PS_LOADED && !force) return;
+        const msg = document.getElementById("ps-msg"), list = document.getElementById("ps-list");
+        msg.innerHTML = ""; list.innerHTML = [1,2,3].map(() => '<div class="ps-row"><div style="flex:1"><div class="cm-sk" style="height:13px;width:50%;margin-bottom:7px"></div><div class="cm-sk" style="height:10px;width:70%"></div></div><div class="cm-sk" style="height:16px;width:60px"></div></div>').join("");
+        try {
+          const { data, error } = await db.functions.invoke("admin-paystack-summary", { body: {} });
+          if (error) throw error;
+          if (!data || data.error) throw new Error((data && data.error) || "No data");
+          PS_LOADED = true;
+          const bal = (data.balance || []).find((b) => b.currency === "NGN") || (data.balance || [])[0];
+          document.getElementById("ps-bal").textContent = bal ? PS_NAIRA(bal.balance) : "—";
+          const tx = data.transactions || [];
+          const ok = tx.filter((t) => t.status === "success");
+          const sum = (arr) => arr.reduce((n, t) => n + (Number(t.amount) || 0), 0);
+          document.getElementById("ps-rev").textContent = PS_NAIRA(sum(ok));
+          document.getElementById("ps-cnt").textContent = ok.length;
+          const now = new Date(), ym = now.getFullYear() + "-" + now.getMonth();
+          const mo = ok.filter((t) => { const d = new Date(t.paid_at || t.created_at); return d.getFullYear() + "-" + d.getMonth() === ym; });
+          document.getElementById("ps-month").textContent = PS_NAIRA(sum(mo));
+          document.getElementById("ps-month-sub").textContent = mo.length + (mo.length === 1 ? " payment" : " payments");
+          if (data.truncated) document.getElementById("ps-rev-sub").textContent = "Latest " + tx.length + " payments";
+          if (!tx.length) { list.innerHTML = '<div style="text-align:center;padding:28px;color:var(--muted);background:#f9fafb;border-radius:12px;border:1px dashed var(--border)">No Paystack payments yet.</div>'; return; }
+          list.innerHTML = tx.map((t) => {
+            const email = (t.customer && t.customer.email) || t.customer_email || "";
+            const v = VENDORS.find((x) => { const u = USERS.find((p) => p.user_id === x.user_id); return (u && u.email && u.email.toLowerCase() === email.toLowerCase()) || (t.metadata && t.metadata.vendor_id === x.id); });
+            const cls = t.status === "success" ? "ps-ok" : t.status === "failed" ? "ps-fail" : "ps-wait";
+            const label = t.status === "success" ? "Paid" : t.status === "failed" ? "Failed" : "Not completed";
+            const dt = new Date(t.paid_at || t.created_at).toLocaleString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+            const isTest = !!(t.metadata && (t.metadata.test === true || t.metadata.test === "true"));
+            const stuck = t.status === "success" && !isTest && v && v.status !== "approved";
+            const extra = (isTest ? '<span class="ps-pill" style="background:#e0e7ff;color:#3730a3;margin-left:6px">TEST</span>' : "") + (stuck ? '<span class="ps-pill ps-fail" style="margin-left:6px">Paid, not activated</span> <button class="btn-sm btn-approve" onclick="updateVendor(' + jsq(v.id) + ',{status:\'approved\'})">Activate</button>' : "");
+            return `<div class="ps-row"><div style="flex:1;min-width:150px"><p style="font-weight:700;font-size:.86rem">${esc(v ? v.business_name : (email || "Unknown payer"))}${extra}</p><p style="font-size:.72rem;color:var(--muted)">${esc(email)} · ${esc(t.channel || "")}</p><p style="font-size:.68rem;color:var(--muted);word-break:break-all">Ref: ${esc(t.reference)}</p></div><div style="text-align:right"><p class="ps-amt">${PS_NAIRA(t.amount)}</p><p style="font-size:.68rem;color:var(--muted)">${esc(dt)}</p></div><span class="ps-pill ${cls}">${label}</span></div>`;
+          }).join("");
+        } catch (e) {
+          console.error(e);
+          ["ps-bal", "ps-rev", "ps-cnt", "ps-month"].forEach((id) => (document.getElementById(id).textContent = "—"));
+          list.innerHTML = "";
+          msg.innerHTML = '<div style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:12px;padding:14px 16px;font-size:.82rem;line-height:1.55;margin-bottom:14px"><b>Paystack data isn\'t connected yet.</b><br>The <code>admin-paystack-summary</code> backend function is missing or returned an error (' + esc(e.message || "unknown") + '). Once it is deployed, tap Refresh.</div>';
+        }
+      }
+
+      function renderPayments() {
+        // Reuse VENDORS data — show all pending vendors in the payments tab
+        const el = document.getElementById("pending-vendors-payment-list");
+        const countEl = document.getElementById("pending-vendor-count");
+        if (!el) return;
+
+        const pending = VENDORS.filter((v) => v.status === "pending");
+        if (countEl) countEl.textContent = pending.length;
+        if (countEl) countEl.style.display = pending.length ? "inline-block" : "none";
+
+        if (!pending.length) {
+          el.innerHTML =
+            '<div style="text-align:center;padding:28px;color:var(--muted);background:#f9fafb;border-radius:12px;border:1px dashed var(--border)"><p style=\"font-size:.82rem\">No pending vendors right now.<br>All caught up!</p></div>';
+          return;
+        }
+
+        el.innerHTML = pending
+          .map((v) => {
+            // Find matching profile for more info
+            const profile = USERS.find((u) => u.user_id === v.user_id);
+            return `
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(0,0,0,.05)">
+      <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#F97316,#ea580c);color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">${(v.business_name?.[0] || "V").toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <p style="font-weight:700;font-size:.88rem;margin-bottom:2px">${esc(v.business_name)}</p>
+        <p style="font-size:.75rem;color:var(--muted)">${esc(profile?.email || "No email")}</p>
+        <p style="font-size:.75rem;color:var(--muted)">${esc(v.whatsapp_number || "No WA")} · ${esc(v.vendor_type || "N/A")} · ${esc(profile?.school?.split("(")[0]?.trim() || "Unknown school")}</p>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button onclick="updateVendor('${v.id}',{status:'approved'})" style="background:#10B981;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:.75rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit">
+          Approve
+        </button>
+        <button onclick="openWA(${jsq(v.whatsapp_number || "")},${jsq("Hello "+(v.business_name)+", your Campus Market vendor account has been approved! You can now log in and start listing your products. Welcome aboard!")})" style="background:#25D366;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:600;font-size:.75rem;cursor:pointer;font-family:inherit">
+Notify
+        </button>
+      </div>
+    </div>`;
+          })
+          .join("");
+      }
+
+      function openWA(n, txt) {
+        if (!n) return;
+        n = n.replace(/\D/g, "");
+        if (n.startsWith("0")) n = "234" + n.slice(1);
+        if (!n.startsWith("234")) n = "234" + n;
+        window.location.href =
+          "https://api.whatsapp.com/send?phone=" +
+          n +
+          "&text=" +
+          encodeURIComponent(txt);
+      }
+
+      async function loadAll() {
+        try {
+          const [u, v, p, s, r, c, sc, rl] = await Promise.all([
+            db
+              .from("profiles")
+              .select("*")
+              .order("created_at", { ascending: false }),
+            db
+              .from("vendors")
+              .select("*, referral_code, referred_by, referral_count")
+              .order("created_at", { ascending: false }),
+            db
+              .from("products")
+              .select("*,vendors(business_name)")
+              .order("created_at", { ascending: false }),
+            db
+              .from("services")
+              .select("*,vendors(business_name)")
+              .order("created_at", { ascending: false }),
+            db
+              .from("reports")
+              .select("*")
+              .order("created_at", { ascending: false }),
+            db.from("categories").select("*").order("name"),
+            db.from("schools").select("*").order("name"),
+            db.from("user_roles").select("user_id, role"),
+          ]);
+          USERS = u.data || [];
+          VENDORS = v.data || [];
+          PRODUCTS = p.data || [];
+          SERVICES = s.data || [];
+          REPORTS = r.data || [];
+          CATEGORIES = c.data || [];
+          SCHOOLS = sc.data || [];
+          ADMIN_IDS = new Set(
+            (rl.data || []).filter((x) => x.role === "admin").map((x) => x.user_id),
+          );
+          if (ME_ID) ADMIN_IDS.add(ME_ID);
+
+          // Stats
+          const pending =
+            PRODUCTS.filter((x) => x.status === "pending").length +
+            SERVICES.filter((x) => x.status === "pending").length;
+          const approved =
+            PRODUCTS.filter((x) => x.status === "approved").length +
+            SERVICES.filter((x) => x.status === "approved").length;
+          const rejected =
+            PRODUCTS.filter((x) => x.status === "rejected").length +
+            SERVICES.filter((x) => x.status === "rejected").length;
+          // Update last updated time
+          const now = new Date();
+          document.getElementById("last-updated").textContent =
+            "Last updated: " +
+            now.toLocaleTimeString("en-NG", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+
+          // Slot tracker
+          const freeVendors = VENDORS.filter(
+            (v) => v.vendor_slot_number && v.vendor_slot_number <= 50,
+          ).length;
+          const paidVendors = VENDORS.filter(
+            (v) =>
+              v.vendor_slot_number &&
+              v.vendor_slot_number > 50 &&
+              v.status === "approved",
+          ).length;
+          const freeLeft = Math.max(0, 50 - freeVendors);
+          const pct = Math.min(100, Math.round((freeVendors / 50) * 100));
+          const fEl = document.getElementById("free-slots-used");
+          const lEl = document.getElementById("free-slots-left");
+          const pEl = document.getElementById("paid-vendors");
+          const barEl = document.getElementById("slot-bar");
+          const pctEl = document.getElementById("slot-pct");
+          if (fEl) fEl.textContent = freeVendors;
+          if (lEl) lEl.textContent = freeLeft;
+          if (pEl) pEl.textContent = paidVendors;
+          if (barEl) barEl.style.width = pct + "%";
+          if (pctEl) pctEl.textContent = pct + "%";
+
+          document.getElementById("st-users").textContent = USERS.length;
+          document.getElementById("st-vendors").textContent = VENDORS.length;
+          document.getElementById("st-products").textContent = PRODUCTS.length;
+          document.getElementById("st-services").textContent = SERVICES.length;
+          document.getElementById("st-pending").textContent = pending;
+          document.getElementById("st-approved").textContent = approved;
+          document.getElementById("st-rejected").textContent = rejected;
+          document.getElementById("st-reports").textContent = REPORTS.length;
+
+          // Titles
+          document.getElementById("users-title").textContent =
+            `Users (${USERS.length})`;
+          document.getElementById("vendors-title").textContent =
+            `Vendors (${VENDORS.length})`;
+          document.getElementById("products-title").textContent =
+            `Products (${PRODUCTS.length})`;
+          document.getElementById("services-title").textContent =
+            `Services (${SERVICES.length})`;
+          document.getElementById("reports-title").textContent =
+            `Reports (${REPORTS.length})`;
+          updateBadges();
+
+          renderAttention();
+          renderUsers();
+          renderVendors();
+          renderProducts();
+          renderServices();
+          renderReports();
+          renderCategories();
+          renderSchools();
+          renderPayments();
+          renderReferrals();
+        } catch (err) {
+          console.error("loadAll error:", err);
+          toast("Error loading data: " + err.message, "error");
+        }
+      }
+
+      // ── USERS ──
+      function userRole(u) {
+        if (ADMIN_IDS.has(u.user_id)) return "Admin";
+        return VENDORS.some((v) => v.user_id === u.user_id) ? "Vendor" : "Buyer";
+      }
+      function renderUsers() {
+        const el = document.getElementById("users-list");
+        paintChips("users", [
+          { v: "all", l: "All", n: USERS.length },
+          { v: "Buyer", l: "Buyers", n: USERS.filter((u) => userRole(u) === "Buyer").length },
+          { v: "Vendor", l: "Vendors", n: USERS.filter((u) => userRole(u) === "Vendor").length },
+        ]);
+        const q = (document.getElementById("users-q")?.value || "").trim().toLowerCase();
+        const list = USERS.filter((u) => {
+          if (FILTERS.users !== "all" && userRole(u) !== FILTERS.users) return false;
+          if (!q) return true;
+          return [u.full_name, u.email, u.school, u.department, u.phone]
+            .filter(Boolean).join(" ").toLowerCase().includes(q);
+        });
+        if (!list.length) {
+          el.innerHTML = '<div class="empty">No users match</div>';
+          return;
+        }
+        el.innerHTML = list.map((u) => {
+          const role = userRole(u);
+          const isAdmin = role === "Admin";
+          const isVendor = role === "Vendor";
+          const roleColor = isAdmin ? "#2563EB" : isVendor ? "#F97316" : "#10B981";
+          return `
+    <div class="row-card" style="cursor:pointer" onclick="showUserDetails('${u.user_id}')">
+      <div class="row-avatar" style="background:${isAdmin ? "linear-gradient(135deg,#2563EB,#1D4ED8)" : isVendor ? "linear-gradient(135deg,#F97316,#ea580c)" : "linear-gradient(135deg,#10B981,#059669)"}">${esc((u.full_name?.[0] || "?").toUpperCase())}</div>
+      <div class="row-info">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <p class="row-name">${esc(u.full_name || "—")}</p>
+          <span style="font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:9999px;background:${roleColor}20;color:${roleColor}">${role}</span>
+        </div>
+        <p class="row-sub">${esc(u.email)}</p>
+        <p class="row-sub">${esc([u.school, u.department].filter(Boolean).join(" · ") || "No school info")}</p>
+      </div>
+      <div class="row-actions" style="gap:4px">
+        <button class="btn-delete" onclick="event.stopPropagation();deleteUser('${u.user_id}')" title="Delete user permanently">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+    </div>`;
+        }).join("");
+      }
+
+      function showUserDetails(userId) {
+        const u = USERS.find((x) => x.user_id === userId);
+        if (!u) return;
+        const vendor = VENDORS.find((v) => v.user_id === userId);
+        const isAdmin = ADMIN_IDS.has(u.user_id);
+        const role = isAdmin ? "Admin" : vendor ? "Vendor" : "Buyer";
+
+        document.getElementById("user-modal-title").textContent =
+          u.full_name || "User Details";
+        document.getElementById("user-modal-body").innerHTML = `
+    <div class="modal-row"><p class="modal-label">Full Name</p><p class="modal-val">${esc(u.full_name || "N/A")}</p></div>
+    <div class="modal-row"><p class="modal-label">Email</p><p class="modal-val">${esc(u.email || "N/A")}</p></div>
+    <div class="modal-row"><p class="modal-label">Phone Number</p><p class="modal-val">${esc(u.phone || "N/A")}</p></div>
+    <div class="modal-row"><p class="modal-label">Role</p><p class="modal-val">${role}</p></div>
+    <div class="modal-row"><p class="modal-label">University / Campus</p><p class="modal-val">${esc(u.school || "N/A")}</p></div>
+    <div class="modal-row"><p class="modal-label">Department</p><p class="modal-val">${esc(u.department || "N/A")}</p></div>
+    <div class="modal-row"><p class="modal-label">Joined</p><p class="modal-val">${u.created_at ? new Date(u.created_at).toLocaleDateString("en-NG", { year: "numeric", month: "long", day: "numeric" }) : "N/A"}</p></div>
+    ${
+      vendor
+        ? `
+    <div style="margin-top:14px;padding-top:14px;border-top:2px solid var(--border)">
+      <p style="font-size:.72rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Vendor Info</p>
+      <div class="modal-row"><p class="modal-label">Business Name</p><p class="modal-val">${esc(vendor.business_name || "N/A")}</p></div>
+      <div class="modal-row"><p class="modal-label">Vendor Type</p><p class="modal-val" style="text-transform:capitalize">${esc(vendor.vendor_type || "N/A")}</p></div>
+      <div class="modal-row"><p class="modal-label">WhatsApp Number</p><p class="modal-val">${esc(vendor.whatsapp_number || "N/A")}</p></div>
+      <div class="modal-row"><p class="modal-label">Bio</p><p class="modal-val">${esc(vendor.bio || "No bio")}</p></div>
+      <div class="modal-row"><p class="modal-label">Vendor Status</p><p class="modal-val" style="text-transform:capitalize">${vendor.status || "N/A"}</p></div>
+      <div class="modal-row"><p class="modal-label">Verified</p><p class="modal-val">${vendor.verified ? "Yes" : "Not yet"}</p></div>
+    </div>`
+        : ""
+    }
+  `;
+        document.getElementById("user-modal-actions").innerHTML = `
+    ${isAdmin ? "" : `<button class="btn-sm btn-reject" onclick="deleteUser('${userId}')">Delete permanently</button>`}
+    ${vendor && vendor.status === "pending" ? `<button class="btn-sm btn-approve" onclick="updateVendor('${vendor.id}',{status:'approved'});document.getElementById('user-modal').classList.remove('open')">Approve Vendor</button>` : ""}
+    ${vendor && !vendor.verified ? `<button class="btn-sm btn-verify" onclick="updateVendor('${vendor.id}',{verified:true});document.getElementById('user-modal').classList.remove('open')">Verify Vendor</button>` : ""}
+  `;
+        document.getElementById("user-modal").classList.add("open");
+      }
+
+      // Permanent delete (login + profile + store + listings + images) —
+      // done by the "admin-delete-user" backend function with the service role.
+      async function deletePermanently(userId, label) {
+        if (!userId) {
+          toast("No linked account to delete", "error");
+          return;
+        }
+        if (userId === ME_ID || ADMIN_IDS.has(userId)) {
+          toast("Admin accounts can't be deleted from here", "error");
+          return;
+        }
+        const typed = prompt(
+          "Permanently delete " + (label || "this account") + "?\n\n" +
+            "This removes their login, profile, store, listings and images from the database. It cannot be undone.\n\n" +
+            "Type DELETE to confirm.",
+        );
+        if (typed === null) return;
+        if (typed.trim().toUpperCase() !== "DELETE") {
+          toast("Cancelled — you have to type DELETE", "error");
+          return;
+        }
+        toast("Deleting…");
+        try {
+          const { data, error } = await db.functions.invoke("admin-delete-user", {
+            body: { user_id: userId },
+          });
+          if (error) {
+            let msg = error.message;
+            try {
+              const j = await error.context.json();
+              if (j && j.error) msg = j.error;
+            } catch (e) {}
+            throw new Error(msg);
+          }
+          if (data && data.error) throw new Error(data.error);
+          ["user-modal", "vendor-modal"].forEach((id) =>
+            document.getElementById(id)?.classList.remove("open"),
+          );
+          toast("Account deleted permanently");
+          await loadAll();
+        } catch (e) {
+          toast("Delete failed: " + e.message, "error");
+        }
+      }
+
+      function deleteUser(userId) {
+        const u = USERS.find((x) => x.user_id === userId);
+        return deletePermanently(userId, u?.full_name || u?.email || "this user");
+      }
+
+      // ── VENDORS ──
+      function renderVendors() {
+        const el = document.getElementById("vendors-list");
+        const cnt = (st) => VENDORS.filter((v) => v.status === st).length;
+        paintChips("vendors", [
+          { v: "all", l: "All", n: VENDORS.length },
+          { v: "pending", l: "Pending", n: cnt("pending") },
+          { v: "approved", l: "Approved", n: cnt("approved") },
+          { v: "suspended", l: "Suspended", n: cnt("suspended") },
+        ]);
+        const q = (document.getElementById("vendors-q")?.value || "").trim().toLowerCase();
+        const list = VENDORS.filter((v) => {
+          if (FILTERS.vendors !== "all" && v.status !== FILTERS.vendors) return false;
+          if (!q) return true;
+          return [v.business_name, v.whatsapp_number, v.vendor_type, v.slug, v.referral_code]
+            .filter(Boolean).join(" ").toLowerCase().includes(q);
+        });
+        if (!list.length) {
+          el.innerHTML = '<div class="empty">No vendors match</div>';
+          return;
+        }
+        el.innerHTML = list.map(
+          (v) => `
+    <div class="row-card" style="cursor:pointer" onclick="showVendorDetails('${v.id}')">
+      ${v.logo_url ? `<img class="row-avatar" src="${esc(v.logo_url)}" alt="" style="object-fit:cover" onerror="this.style.display='none'">` : `<div class="row-avatar" style="background:linear-gradient(135deg,#F97316,#ea580c)">${esc((v.business_name?.[0] || "V").toUpperCase())}</div>`}
+      <div class="row-info">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px">
+          <p class="row-name">${esc(v.business_name)}</p>
+          ${v.verified ? '<span class="badge-verified">Verified</span>' : ""}
+          ${statusBadge(v.status)}
+        </div>
+        <p class="row-sub">${esc(v.whatsapp_number || "")}${v.vendor_type ? " · " + esc(v.vendor_type) : ""}</p>
+        ${(() => {
+          const rc = VENDORS.filter((x) => x.referred_by === v.id).length;
+          return rc > 0
+            ? `<span style="font-size:.68rem;background:#dcfce7;color:#16a34a;border-radius:9999px;padding:2px 8px;font-weight:700;margin-top:3px;display:inline-block">${rc} referral${rc > 1 ? "s" : ""}</span>`
+            : "";
+        })()}
+      </div>
+      <div class="row-actions">
+        ${v.status === "pending" || v.status === "suspended" ? `<button class="btn-sm btn-approve" onclick="event.stopPropagation();updateVendor('${v.id}',{status:'approved'})">Approve</button>` : ""}
+        ${v.status !== "suspended" ? `<button class="btn-sm btn-suspend" onclick="event.stopPropagation();updateVendor('${v.id}',{status:'suspended'})">Suspend</button>` : ""}
+        ${v.status === "suspended" ? `<button class="btn-sm btn-unsuspend" onclick="event.stopPropagation();updateVendor('${v.id}',{status:'approved'})">Unsuspend</button>` : ""}
+        <button class="btn-sm ${v.verified ? "btn-unverify" : "btn-verify"}" onclick="event.stopPropagation();updateVendor('${v.id}',{verified:${!v.verified}})">
+          ${v.verified ? "Unverify" : "Verify"}
+        </button>
+        <button class="btn-delete" onclick="event.stopPropagation();deleteVendor('${v.id}')" title="Delete vendor permanently">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+      </div>
+    </div>
+  `,
+        ).join("");
+      }
+
+      function closeVendorModal(event) {
+        const modal = document.getElementById("vendor-modal");
+        if (event.target === modal) modal.classList.remove("open");
+      }
+
+      function showVendorDetails(id) {
+        const v = VENDORS.find((x) => x.id === id);
+        if (!v) return;
+        const profile = USERS.find((u) => u.user_id === v.user_id);
+        document.getElementById("modal-title").textContent =
+          v.business_name || "Vendor Details";
+        document.getElementById("modal-body").innerHTML = `
+    <div class="modal-row"><p class="modal-label">Business Name</p><p class="modal-val">${esc(v.business_name || "N/A")}</p></div>
+    <div class="modal-row"><p class="modal-label">Owner Email</p><p class="modal-val">${esc(profile?.email || "N/A")}</p></div>
+    <div class="modal-row"><p class="modal-label">WhatsApp</p><p class="modal-val">${esc(v.whatsapp_number || "N/A")}</p></div>
+    <div class="modal-row"><p class="modal-label">Vendor Type</p><p class="modal-val" style="text-transform:capitalize">${esc(v.vendor_type || "N/A")}</p></div>
+    <div class="modal-row"><p class="modal-label">Bio</p><p class="modal-val">${esc(v.bio || "No bio")}</p></div>
+    <div class="modal-row"><p class="modal-label">Status</p><p class="modal-val">${statusBadge(v.status)}</p></div>
+    <div class="modal-row"><p class="modal-label">Verified</p><p class="modal-val">${v.verified ? "Verified" : "Not verified"}</p></div>
+    <div class="modal-row"><p class="modal-label">Slot #</p><p class="modal-val">${v.vendor_slot_number || "N/A"} ${v.vendor_slot_number <= 50 ? "(Free)" : "(Paid)"}</p></div>
+    <div class="modal-row"><p class="modal-label">Referral Code</p><p class="modal-val" style="font-weight:700;letter-spacing:.06em;color:var(--primary)">${v.referral_code || "Not assigned"}</p></div>
+    <div class="modal-row"><p class="modal-label">Referrals Made</p><p class="modal-val"><strong>${VENDORS.filter((x) => x.referred_by === v.id).length}</strong> vendor(s) referred</p></div>
+    ${v.referred_by ? `<div class="modal-row"><p class="modal-label">Referred By</p><p class="modal-val">${esc(VENDORS.find((x) => x.id === v.referred_by)?.business_name || "Unknown vendor")}</p></div>` : ""}
+    <div class="modal-row"><p class="modal-label">Joined</p><p class="modal-val">${v.created_at ? new Date(v.created_at).toLocaleDateString("en-NG", { year: "numeric", month: "long", day: "numeric" }) : "N/A"}</p></div>
+    ${profile ? `<div class="modal-row"><p class="modal-label">University</p><p class="modal-val">${esc(profile.school || "N/A")}</p></div>` : ""}
+  `;
+        document.getElementById("modal-actions").innerHTML = `
+    ${v.status === "pending" || v.status === "suspended" ? `<button class="btn-sm btn-approve" onclick="updateVendor('${v.id}',{status:'approved'});document.getElementById('vendor-modal').classList.remove('open')">Approve</button>` : ""}
+    ${v.status !== "suspended" ? `<button class="btn-sm btn-suspend" onclick="updateVendor('${v.id}',{status:'suspended'});document.getElementById('vendor-modal').classList.remove('open')">Suspend</button>` : ""}
+    ${v.status === "suspended" ? `<button class="btn-sm btn-unsuspend" onclick="updateVendor('${v.id}',{status:'approved'});document.getElementById('vendor-modal').classList.remove('open')">Unsuspend</button>` : ""}
+    <button class="btn-sm ${v.verified ? "btn-unverify" : "btn-verify"}" onclick="updateVendor('${v.id}',{verified:${!v.verified}});document.getElementById('vendor-modal').classList.remove('open')">${v.verified ? "Unverify" : "Verify"}</button>
+    <button class="btn-sm btn-reject" onclick="deleteVendor('${v.id}')">Delete permanently</button>
+    ${v.whatsapp_number ? `<button class="btn-sm btn-approve" onclick="openWA(${jsq(v.whatsapp_number)},${jsq("Hello "+(v.business_name)+", welcome to Campus Market!")})">WhatsApp</button>` : ""}
+  `;
+        document.getElementById("vendor-modal").classList.add("open");
+      }
+
+      async function updateVendor(id, updates) {
+        try {
+          const { data, error } = await db
+            .from("vendors")
+            .update(updates)
+            .eq("id", id)
+            .select("id");
+          if (error) throw error;
+          if (!data || !data.length)
+            throw new Error("Not saved — check admin permission (RLS) on vendors");
+          toast("Vendor updated");
+          if (updates && updates.status === "suspended") await askNotice(id, "suspended", "Your store was suspended", "Vendor suspended.");
+          await loadAll();
+          if (document.getElementById("tab-notices").classList.contains("active")) initNotices();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      function deleteVendor(id) {
+        const v = VENDORS.find((x) => x.id === id);
+        if (!v) return;
+        return deletePermanently(v.user_id, (v.business_name || "this vendor") + " (vendor and account)");
+      }
+
+      // ── PRODUCTS ──
+      function toggleAcc(id) {
+        const body = document.getElementById("acc-body-" + id);
+        const chev = document.getElementById("acc-chev-" + id);
+        const isOpen = body.classList.contains("open");
+        body.classList.toggle("open", !isOpen);
+        chev.classList.toggle("open", !isOpen);
+      }
+
+      function showVendorProds(vendorId, filter) {
+        // Update filter buttons
+        document
+          .querySelectorAll('[data-vendor-filter="' + vendorId + '"]')
+          .forEach((b) => {
+            b.classList.toggle("active", b.dataset.filter === filter);
+            if (b.dataset.filter === "pending")
+              b.classList.toggle("pending-btn", b.dataset.filter === filter);
+          });
+        // Render products
+        const el = document.getElementById("vplist-" + vendorId);
+        const prods = PRODUCTS.filter(
+          (p) =>
+            p.vendor_id === vendorId &&
+            (filter === "all" ? true : p.status === filter),
+        );
+        if (!prods.length) {
+          el.innerHTML =
+            '<p style="text-align:center;padding:18px;color:var(--muted);font-size:.82rem">No ' +
+            filter +
+            " products for this vendor</p>";
+          return;
+        }
+        el.innerHTML = prods
+          .map(
+            (p) => `
+    <div class="row-card" style="margin-bottom:8px">
+      ${p.images && p.images[0] ? `<img class="row-thumb" src="${esc(p.images[0])}" alt="" onerror="this.style.display='none'">` : `<div class="row-thumb-ph"></div>`}
+      <div class="row-info" style="flex:1;min-width:0">
+        <p class="row-name" style="font-size:.85rem">${esc(p.product_name)}</p>
+        <p class="row-sub">${fmt(p.price)} ${p.category ? "· " + esc(p.category) : ""}</p>
+      </div>
+      ${statusBadge(p.status)}
+      <div class="row-actions">
+        ${p.status === "approved" ? `<button title="${p.is_featured ? "★ Unfeature" : "☆ Feature on homepage"}" onclick="toggleFeature('${p.id}',${!p.is_featured})" style="background:none;border:none;padding:5px;border-radius:7px;cursor:pointer;color:${p.is_featured ? "#F59E0B" : "#CBD5E1"};display:inline-flex;align-items:center;transition:color .2s;font-size:1rem">${p.is_featured ? "★" : "☆"}</button>` : ""}
+        ${p.status === "pending" || p.status === "rejected" ? `<button class="btn-icon-approve" onclick="updateProduct('${p.id}','approved')" title="Approve"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></button>` : ""}
+        <button class="btn-icon-reject" onclick="updateProduct('${p.id}','rejected')" title="Reject"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></button>
+        <button class="btn-delete" onclick="deleteProduct('${p.id}')" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+      </div>
+    </div>`,
+          )
+          .join("");
+      }
+
+
+      // ── NOTICES & TOOLS ──
+      async function sendVendorNotice(vendorId, kind, title, body) {
+        const { error } = await db.from("vendor_notices").insert({ vendor_id: vendorId || null, kind, title: String(title).slice(0, 120), body: String(body).slice(0, 1000) });
+        if (error) throw error;
+      }
+      async function askNotice(vendorId, kind, title, hint) {
+        if (!vendorId) return;
+        const txt = prompt(hint + "\n\nOptional: write a message to the vendor (leave empty to skip):", "");
+        if (!txt || !txt.trim()) return;
+        try { await sendVendorNotice(vendorId, kind, title, txt.trim()); toast("Notice sent"); }
+        catch (e) { toast("Notice not sent: " + e.message, "error"); }
+      }
+      let NT_INIT = false;
+      async function initNotices() {
+        const sel = document.getElementById("nt-target");
+        if (sel && sel.options.length <= 1) {
+          VENDORS.slice().sort((x, y) => String(x.business_name).localeCompare(String(y.business_name))).forEach((v) => {
+            const o = document.createElement("option"); o.value = v.id; o.textContent = v.business_name || v.id; sel.appendChild(o);
+          });
+        }
+        renderFeed();
+        if (NT_INIT) return;
+        NT_INIT = true;
+        try {
+          const { data } = await db.from("app_settings").select("key,value").in("key", ["vendor_welcome_title", "vendor_welcome_body"]);
+          (data || []).forEach((r) => { const el = document.getElementById(r.key === "vendor_welcome_title" ? "wl-title" : "wl-body"); if (el) el.value = r.value; });
+        } catch (e) {}
+      }
+      async function sendNotice() {
+        const vid = document.getElementById("nt-target").value;
+        const kind = vid ? document.getElementById("nt-kind").value : "broadcast";
+        const title = document.getElementById("nt-title").value.trim();
+        const body = document.getElementById("nt-body").value.trim();
+        if (!title || !body) { toast("Add a title and a message", "error"); return; }
+        if (!vid && !confirm("Send this to ALL vendors?")) return;
+        try {
+          await sendVendorNotice(vid, kind, title, body);
+          toast("Notice sent");
+          document.getElementById("nt-title").value = ""; document.getElementById("nt-body").value = "";
+        } catch (e) { toast("Not sent: " + e.message, "error"); }
+      }
+      async function saveWelcome() {
+        const t = document.getElementById("wl-title").value.trim(), b = document.getElementById("wl-body").value.trim();
+        if (!t || !b) { toast("Add a title and a message", "error"); return; }
+        try {
+          const { error } = await db.from("app_settings").upsert([{ key: "vendor_welcome_title", value: t }, { key: "vendor_welcome_body", value: b }], { onConflict: "key" });
+          if (error) throw error;
+          toast("Welcome message saved");
+        } catch (e) { toast("Not saved: " + e.message, "error"); }
+      }
+      function renderFeed() {
+        const el = document.getElementById("nt-feed"); if (!el) return;
+        const items = [
+          ...PRODUCTS.map((p) => ({ t: "product", id: p.id, name: p.product_name, img: (p.images || [])[0], at: p.created_at, vid: p.vendor_id, v: p.vendors && p.vendors.business_name, st: p.status })),
+          ...SERVICES.map((s) => ({ t: "service", id: s.id, name: s.service_name, img: s.image, at: s.created_at, vid: s.vendor_id, v: s.vendors && s.vendors.business_name, st: s.status })),
+        ].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 20);
+        if (!items.length) { el.innerHTML = '<p style="color:var(--muted);font-size:.82rem">No listings yet.</p>'; return; }
+        el.innerHTML = items.map((i) => `<div class="nt-row"><img loading="lazy" src="${esc(i.img || "")}" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1;min-width:0"><p style="font-weight:700">${esc(i.name)}</p><p style="color:var(--muted);font-size:.72rem">${esc(i.t)} · ${esc(i.v || "")} · ${esc(i.st)} · ${esc(new Date(i.at).toLocaleString("en-NG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</p></div><button class="nt-btn red" onclick="removeListing(${jsq(i.t)},${jsq(i.id)})">Remove</button></div>`).join("");
+      }
+      async function removeListing(type, id) {
+        if (type === "product") return deleteProduct(id);
+        return deleteService(id);
+      }
+      async function approveEverythingPending() {
+        const ps = PRODUCTS.filter((p) => p.status === "pending" && !p.auto_hidden);
+        const ss = SERVICES.filter((s) => s.status === "pending" && !s.auto_hidden);
+        const skipped = PRODUCTS.filter((p) => p.status === "pending" && p.auto_hidden).length + SERVICES.filter((s) => s.status === "pending" && s.auto_hidden).length;
+        if (!ps.length && !ss.length) { toast("Nothing pending to approve"); return; }
+        if (!confirm("Approve " + ps.length + " products and " + ss.length + " services?" + (skipped ? " (" + skipped + " hidden by reports will be skipped)" : ""))) return;
+        const msg = document.getElementById("nt-msg");
+        try {
+          for (const [tbl, rows] of [["products", ps], ["services", ss]]) {
+            for (let i = 0; i < rows.length; i += 100) {
+              const ids = rows.slice(i, i + 100).map((r) => r.id);
+              const { error } = await db.from(tbl).update({ status: "approved" }).in("id", ids);
+              if (error) throw error;
+              if (msg) msg.textContent = "Approving… " + Math.min(i + 100, rows.length) + "/" + rows.length + " " + tbl;
+            }
+          }
+          if (msg) msg.textContent = "";
+          toast("Approved");
+          await loadAll(); initNotices();
+        } catch (e) { toast("Error: " + e.message, "error"); }
+      }
+      async function exportAllData() {
+        const msg = document.getElementById("nt-msg");
+        if (msg) msg.textContent = "Preparing export…";
+        try {
+          const tables = ["profiles", "vendors", "products", "services", "reports", "saved_listings", "payments", "user_roles", "vendor_notices"];
+          const out = { exported_at: new Date().toISOString(), note: "Passwords are never included." };
+          for (const t of tables) {
+            let rows = [], from = 0;
+            for (;;) {
+              const { data, error } = await db.from(t).select("*").range(from, from + 999);
+              if (error) { out[t + "_error"] = error.message; break; }
+              rows = rows.concat(data || []);
+              if (!data || data.length < 1000) break;
+              from += 1000;
+            }
+            out[t] = rows;
+          }
+          const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+          const u = URL.createObjectURL(blob), l = document.createElement("a");
+          l.href = u; l.download = "campus-market-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+          document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+          if (msg) msg.textContent = "";
+          toast("Backup downloaded");
+        } catch (e) { if (msg) msg.textContent = ""; toast("Export failed: " + e.message, "error"); }
+      }
+
+      async function approveAllPending(vendorId) {
+        const pending = PRODUCTS.filter(
+          (p) => p.vendor_id === vendorId && p.status === "pending" && !p.auto_hidden,
+        );
+        if (!pending.length) {
+          toast("No pending products for this vendor");
+          return;
+        }
+        if (
+          !confirm(
+            "Approve all " +
+              pending.length +
+              " pending products for this vendor?",
+          )
+        )
+          return;
+        for (const p of pending) {
+          await db
+            .from("products")
+            .update({ status: "approved" })
+            .eq("id", p.id);
+        }
+        toast("All " + pending.length + " products approved");
+        await loadAll();
+      }
+
+      function renderProducts() {
+        const el = document.getElementById("products-list");
+        if (!PRODUCTS.length) {
+          el.innerHTML = '<div class="empty">No products yet</div>';
+          return;
+        }
+
+        // Group products by vendor
+        const vendorMap = {};
+        PRODUCTS.forEach((p) => {
+          const vid = p.vendor_id;
+          if (!vendorMap[vid])
+            vendorMap[vid] = { vendor: p.vendors, products: [] };
+          vendorMap[vid].products.push(p);
+        });
+
+        el.innerHTML = Object.entries(vendorMap)
+          .map(([vid, { vendor, products }]) => {
+            const approved = products.filter(
+              (p) => p.status === "approved",
+            ).length;
+            const pending = products.filter(
+              (p) => p.status === "pending",
+            ).length;
+            const rejected = products.filter(
+              (p) => p.status === "rejected",
+            ).length;
+            const biz = esc(vendor?.business_name || "Unknown Vendor");
+            const init = biz[0].toUpperCase();
+            return `
+    <div class="vendor-accordion">
+      <div class="vendor-acc-hdr" onclick="toggleAcc('${vid}')">
+        <div class="vendor-acc-av">${init}</div>
+        <div class="vendor-acc-info">
+          <p class="vendor-acc-name">${biz}</p>
+          <p class="vendor-acc-sub">${products.length} product(s) · ${approved} approved · ${pending} pending${rejected ? " · " + rejected + " rejected" : ""}</p>
+        </div>
+        <div class="vendor-acc-badges">
+          ${pending ? `<span style="background:#fef3c7;color:#92400e;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:9999px">${pending} pending</span>` : ""}
+          ${approved ? `<span style="background:rgba(16,185,129,.12);color:#065f46;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:9999px">${approved} ✓</span>` : ""}
+        </div>
+        <svg id="acc-chev-${vid}" class="vendor-acc-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="vendor-acc-body" id="acc-body-${vid}">
+        <div class="prod-filter-bar">
+          <button class="filter-btn active" data-vendor-filter="${vid}" data-filter="all" onclick="showVendorProds('${vid}','all')">All (${products.length})</button>
+          <button class="filter-btn" data-vendor-filter="${vid}" data-filter="approved" onclick="showVendorProds('${vid}','approved')">Approved (${approved})</button>
+          ${pending ? `<button class="filter-btn" data-vendor-filter="${vid}" data-filter="pending" onclick="showVendorProds('${vid}','pending')">Pending (${pending})</button>` : ""}
+          ${pending ? `<button class="approve-all-btn" onclick="approveAllPending('${vid}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Approve All</button>` : ""}
+        </div>
+        <div id="vplist-${vid}"></div>
+      </div>
+    </div>`;
+          })
+          .join("");
+
+        // Auto-render all vendor products (show all by default)
+        Object.keys(vendorMap).forEach((vid) => showVendorProds(vid, "all"));
+      }
+
+      async function toggleFeature(id, featured) {
+        try {
+          await db
+            .from("products")
+            .update({ is_featured: featured })
+            .eq("id", id);
+          toast(
+            featured ? "Featured on homepage!" : "Removed from featured",
+          );
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "err");
+        }
+      }
+
+      async function updateProduct(id, status) {
+        try {
+          const { data, error } = await db.from("products").update(status === "approved" ? { status, auto_hidden: false } : { status }).eq("id", id).select("id");
+          if (error) throw error;
+          if (!data || !data.length) throw new Error("Not saved — check admin permission on products");
+          toast("Product " + status);
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      async function deleteProduct(id) {
+        if (!confirm("Delete this product?")) return;
+        try {
+          const pr = PRODUCTS.find((x) => x.id === id);
+          const { error } = await db.from("products").delete().eq("id", id);
+          if (error) throw error;
+          toast("Deleted");
+          if (pr) await askNotice(pr.vendor_id, "listing_removed", "A listing was removed", "Removed: " + pr.product_name);
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      // ── SERVICES ──
+      function showVendorServs(vendorId, filter) {
+        document
+          .querySelectorAll('[data-svendor-filter="' + vendorId + '"]')
+          .forEach((b) => {
+            b.classList.toggle("active", b.dataset.filter === filter);
+          });
+        const el = document.getElementById("vslist-" + vendorId);
+        const servs = SERVICES.filter(
+          (s) =>
+            s.vendor_id === vendorId &&
+            (filter === "all" ? true : s.status === filter),
+        );
+        if (!servs.length) {
+          el.innerHTML =
+            '<p style="text-align:center;padding:18px;color:var(--muted);font-size:.82rem">No ' +
+            filter +
+            " services</p>";
+          return;
+        }
+        el.innerHTML = servs
+          .map(
+            (s) => `
+    <div class="row-card" style="margin-bottom:8px">
+      ${s.image ? `<img class="row-thumb" src="${esc(s.image)}" alt="" onerror="this.style.display='none'">` : `<div class="row-thumb-ph"></div>`}
+      <div class="row-info" style="flex:1;min-width:0">
+        <p class="row-name" style="font-size:.85rem">${esc(s.service_name)}</p>
+        <p class="row-sub">${esc(s.price_range || "")} ${s.category ? "· " + esc(s.category) : ""}</p>
+      </div>
+      ${statusBadge(s.status)}
+      <div class="row-actions">
+        ${s.status === "pending" || s.status === "rejected" ? `<button class="btn-icon-approve" onclick="updateService('${s.id}','approved')" title="Approve"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></button>` : ""}
+        <button class="btn-icon-reject" onclick="updateService('${s.id}','rejected')" title="Reject"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></button>
+        <button class="btn-delete" onclick="deleteService('${s.id}')" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+      </div>
+    </div>`,
+          )
+          .join("");
+      }
+
+      async function approveAllServs(vendorId) {
+        const pending = SERVICES.filter(
+          (s) => s.vendor_id === vendorId && s.status === "pending" && !s.auto_hidden,
+        );
+        if (!pending.length) {
+          toast("No pending services");
+          return;
+        }
+        if (!confirm("Approve all " + pending.length + " pending services?"))
+          return;
+        for (const s of pending)
+          await db
+            .from("services")
+            .update({ status: "approved" })
+            .eq("id", s.id);
+        toast("All " + pending.length + " services approved");
+        await loadAll();
+      }
+
+      function renderServices() {
+        const el = document.getElementById("services-list");
+        if (!SERVICES.length) {
+          el.innerHTML = '<div class="empty">No services yet</div>';
+          return;
+        }
+        const vendorMap = {};
+        SERVICES.forEach((s) => {
+          const vid = s.vendor_id;
+          if (!vendorMap[vid])
+            vendorMap[vid] = { vendor: s.vendors, services: [] };
+          vendorMap[vid].services.push(s);
+        });
+        el.innerHTML = Object.entries(vendorMap)
+          .map(([vid, { vendor, services }]) => {
+            const approved = services.filter(
+              (s) => s.status === "approved",
+            ).length;
+            const pending = services.filter(
+              (s) => s.status === "pending",
+            ).length;
+            const biz = esc(vendor?.business_name || "Unknown Vendor");
+            return `
+    <div class="vendor-accordion">
+      <div class="vendor-acc-hdr" onclick="toggleAcc('s${vid}')">
+        <div class="vendor-acc-av" style="background:linear-gradient(135deg,#2563EB,#1D4ED8)">${biz[0].toUpperCase()}</div>
+        <div class="vendor-acc-info">
+          <p class="vendor-acc-name">${biz}</p>
+          <p class="vendor-acc-sub">${services.length} service(s) · ${approved} approved · ${pending} pending</p>
+        </div>
+        <div class="vendor-acc-badges">
+          ${pending ? `<span style="background:#fef3c7;color:#92400e;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:9999px">${pending} pending</span>` : ""}
+        </div>
+        <svg id="acc-chev-s${vid}" class="vendor-acc-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="vendor-acc-body" id="acc-body-s${vid}">
+        <div class="prod-filter-bar">
+          <button class="filter-btn active" data-svendor-filter="${vid}" data-filter="all" onclick="showVendorServs('${vid}','all')">All (${services.length})</button>
+          <button class="filter-btn" data-svendor-filter="${vid}" data-filter="approved" onclick="showVendorServs('${vid}','approved')">Approved (${approved})</button>
+          ${pending ? `<button class="filter-btn" data-svendor-filter="${vid}" data-filter="pending" onclick="showVendorServs('${vid}','pending')">Pending (${pending})</button>` : ""}
+          ${pending ? `<button class="approve-all-btn" onclick="approveAllServs('${vid}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Approve All</button>` : ""}
+        </div>
+        <div id="vslist-${vid}"></div>
+      </div>
+    </div>`;
+          })
+          .join("");
+        Object.keys(vendorMap).forEach((vid) => showVendorServs(vid, "all"));
+      }
+
+      async function updateService(id, status) {
+        try {
+          const { data, error } = await db.from("services").update(status === "approved" ? { status, auto_hidden: false } : { status }).eq("id", id).select("id");
+          if (error) throw error;
+          if (!data || !data.length) throw new Error("Not saved — check admin permission on services");
+          toast("Service " + status);
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      async function deleteService(id) {
+        if (!confirm("Delete this service?")) return;
+        try {
+          const sv = SERVICES.find((x) => x.id === id);
+          const { error } = await db.from("services").delete().eq("id", id);
+          if (error) throw error;
+          toast("Deleted");
+          if (sv) await askNotice(sv.vendor_id, "listing_removed", "A listing was removed", "Removed: " + sv.service_name);
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      // ── REPORTS ──
+      function resolveReportTarget(r) {
+        const t = r.listing_type;
+        if (t === "product") {
+          const p = PRODUCTS.find((x) => x.id === r.listing_id);
+          const v = p ? VENDORS.find((x) => x.id === p.vendor_id) : null;
+          return { kind: "Product", title: p?.product_name, sub: p ? fmt(p.price) + (p.status ? " · " + p.status : "") : "", vendor: v, gone: !p, listing: p };
+        }
+        if (t === "service") {
+          const sv = SERVICES.find((x) => x.id === r.listing_id);
+          const v = sv ? VENDORS.find((x) => x.id === sv.vendor_id) : null;
+          return { kind: "Service", title: sv?.service_name, sub: sv ? (sv.price_range || "") + (sv.status ? " · " + sv.status : "") : "", vendor: v, gone: !sv, listing: sv };
+        }
+        const v = VENDORS.find((x) => x.id === r.listing_id);
+        return { kind: "Vendor / user", title: v?.business_name, sub: v ? v.status : "", vendor: v, gone: !v, listing: null };
+      }
+
+      function renderReports() {
+        const el = document.getElementById("reports-list");
+        const isOpen = (r) => !["resolved", "dismissed"].includes(r.status);
+        const n = (f) => REPORTS.filter(f).length;
+        paintChips("reports", [
+          { v: "open", l: "Open", n: n(isOpen) },
+          { v: "resolved", l: "Resolved", n: n((r) => r.status === "resolved") },
+          { v: "dismissed", l: "Dismissed", n: n((r) => r.status === "dismissed") },
+          { v: "all", l: "All", n: REPORTS.length },
+        ]);
+        const list = REPORTS.filter((r) =>
+          FILTERS.reports === "all" ? true : FILTERS.reports === "open" ? isOpen(r) : r.status === FILTERS.reports,
+        );
+        if (!list.length) {
+          el.innerHTML = '<div class="empty">' + (FILTERS.reports === "open" ? "No open reports" : "No reports here") + "</div>";
+          return;
+        }
+        el.innerHTML = list.map((r) => {
+          const t = resolveReportTarget(r);
+          const reporter = USERS.find((u) => u.user_id === r.user_id);
+          const v = t.vendor;
+          const open = isOpen(r);
+          const when = r.created_at ? new Date(r.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "";
+          const reporterName = reporter?.full_name || reporter?.email || (r.user_id ? "Unknown user" : "Anonymous");
+          const acts = [];
+          if (open) {
+            acts.push(`<button class="btn-sm btn-approve" onclick="setReportStatus('${r.id}','resolved')">Mark resolved</button>`);
+            acts.push(`<button class="btn-sm btn-unverify" onclick="setReportStatus('${r.id}','dismissed')">Dismiss</button>`);
+          } else {
+            acts.push(`<button class="btn-sm btn-unverify" onclick="setReportStatus('${r.id}','pending')">Reopen</button>`);
+          }
+          if (v && v.status !== "suspended")
+            acts.push(`<button class="btn-sm btn-suspend" onclick="reportSuspendVendor('${r.id}','${v.id}')">Suspend vendor</button>`);
+          if (t.listing && t.listing.status !== "rejected") {
+            const fn = r.listing_type === "product" ? "updateProduct" : "updateService";
+            acts.push(`<button class="btn-sm btn-reject" onclick="${fn}('${r.listing_id}','rejected')">Take down listing</button>`);
+          }
+          if (v?.whatsapp_number)
+            acts.push(`<button class="btn-sm btn-approve" onclick="openWA(${jsq(v.whatsapp_number)},${jsq("Hello "+(v.business_name || "")+", Campus Market support here. We received a report about your account/listing and would like to hear from you.")})">Vendor</button>`);
+          if (reporter?.phone)
+            acts.push(`<button class="btn-sm btn-verify" onclick="openWA(${jsq(reporter.phone)},${jsq("Hello "+(reporter.full_name || "")+", Campus Market support here. Thanks for your report — we are looking into it.")})">Reporter</button>`);
+          const isDelReq = r.listing_type === "vendor" && String(r.reason || "").startsWith("ACCOUNT DELETION REQUEST");
+          if (isDelReq && v)
+            acts.unshift(`<button class="btn-sm btn-reject" onclick="deleteVendor('${v.id}')">Delete account permanently</button>`);
+          acts.push(`<button class="btn-delete" title="Delete report" onclick="deleteReport('${r.id}')"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>`);
+          return `
+    <div class="rp ${open ? "open" : ""}">
+      <div class="rp-top">
+        ${statusBadge(r.status || "pending")}
+        <span class="rp-type">${esc(t.kind)}</span>
+        ${String(r.reason || "").startsWith("ACCOUNT DELETION REQUEST") ? '<span class="rp-type" style="background:#fee2e2;color:#991b1b">Deletion request</span>' : ""}
+        <span class="rp-date">${when}</span>
+      </div>
+      <p class="rp-reason">“${esc(r.reason || "No reason given")}”</p>
+      <div class="rp-grid">
+        <div class="rp-box"><small>Reported</small><p>${t.gone ? "<span>Deleted or not found</span>" : esc(t.title || "—") + (t.sub ? "<span>" + esc(t.sub) + "</span>" : "")}</p>${v && r.listing_type !== "vendor" ? `<p style="margin-top:6px"><span>by ${esc(v.business_name)} · ${esc(v.status)}</span></p>` : ""}</div>
+        <div class="rp-box"><small>Reported by</small><p>${esc(reporterName)}${reporter?.email && reporter?.full_name ? "<span>" + esc(reporter.email) + "</span>" : ""}${reporter?.school ? "<span>" + esc(reporter.school) + "</span>" : ""}</p></div>
+      </div>
+      <div class="rp-actions">${acts.join("")}</div>
+    </div>`;
+        }).join("");
+      }
+
+      async function setReportStatus(id, status) {
+        try {
+          const { data, error } = await db.from("reports").update({ status }).eq("id", id).select("id");
+          if (error) throw error;
+          if (!data || !data.length) throw new Error("Not saved — admin needs UPDATE permission on reports");
+          toast("Report " + (status === "pending" ? "reopened" : status) + "");
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      async function reportSuspendVendor(reportId, vendorId) {
+        if (!confirm("Suspend this vendor? Their listings will stop showing.")) return;
+        try {
+          const { data, error } = await db.from("vendors").update({ status: "suspended" }).eq("id", vendorId).select("id");
+          if (error) throw error;
+          if (!data || !data.length) throw new Error("Not saved — check admin permission on vendors");
+          await db.from("reports").update({ status: "resolved" }).eq("id", reportId);
+          toast("Vendor suspended, report resolved");
+          await askNotice(vendorId, "suspended", "Your store was suspended", "Vendor suspended.");
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      async function deleteReport(id) {
+        if (!confirm("Delete this report permanently?")) return;
+        try {
+          const { error } = await db.from("reports").delete().eq("id", id);
+          if (error) throw error;
+          toast("Report deleted");
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      // ── CATEGORIES ──
+      function renderCategories() {
+        const el = document.getElementById("categories-list");
+        if (!CATEGORIES.length) {
+          el.innerHTML = '<div class="empty">No categories</div>';
+          return;
+        }
+        el.innerHTML = CATEGORIES.map(
+          (c) => `
+    <div class="row-card" style="padding:12px 14px">
+      <div class="row-info"><p style="font-size:.875rem">${c.icon || ""} ${esc(c.name)} <span style="color:var(--muted)">(${c.type})</span></p></div>
+      <button class="btn-delete" onclick="deleteCategory('${c.id}')" title="Delete">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </button>
+    </div>
+  `,
+        ).join("");
+      }
+
+      async function addCategory(e) {
+        e.preventDefault();
+        const name = document.getElementById("cat-name").value.trim();
+        const type = document.getElementById("cat-type").value;
+        const icon = document.getElementById("cat-icon").value.trim();
+        try {
+          await db.from("categories").insert({ name, type, icon });
+          document.getElementById("cat-name").value = "";
+          document.getElementById("cat-icon").value = "";
+          toast("Category added");
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      async function deleteCategory(id) {
+        if (!confirm("Delete this category?")) return;
+        try {
+          await db.from("categories").delete().eq("id", id);
+          toast("Deleted");
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      // ── SCHOOLS ──
+      function renderSchools() {
+        const el = document.getElementById("schools-list");
+        if (!SCHOOLS.length) {
+          el.innerHTML = '<div class="empty">No schools</div>';
+          return;
+        }
+        el.innerHTML = SCHOOLS.map(
+          (s) => `
+    <div class="row-card" style="padding:12px 14px">
+      <div class="row-info"><p style="font-size:.875rem">${esc(s.name)} ${s.location ? `<span style="color:var(--muted)">· ${esc(s.location)}</span>` : ""}</p></div>
+      <button class="btn-delete" onclick="deleteSchool('${s.id}')" title="Delete">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </button>
+    </div>
+  `,
+        ).join("");
+      }
+
+      async function addSchool(e) {
+        e.preventDefault();
+        const name = document.getElementById("sch-name").value.trim();
+        const location = document.getElementById("sch-location").value.trim();
+        try {
+          await db.from("schools").insert({ name, location });
+          document.getElementById("sch-name").value = "";
+          document.getElementById("sch-location").value = "";
+          toast("School added");
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      async function deleteSchool(id) {
+        if (!confirm("Delete this school?")) return;
+        try {
+          await db.from("schools").delete().eq("id", id);
+          toast("Deleted");
+          await loadAll();
+        } catch (e) {
+          toast("Error: " + e.message, "error");
+        }
+      }
+
+      init();
+    </script>
+
+    <!-- VENDOR DETAILS MODAL -->
+    <div
+      class="modal-overlay"
+      id="vendor-modal"
+      onclick="closeVendorModal(event)"
+    >
+      <div class="modal-box">
+        <div class="modal-hdr">
+          <h3 id="modal-title">Vendor Details</h3>
+          <button
+            class="modal-close"
+            onclick="
+              document.getElementById('vendor-modal').classList.remove('open')
+            "
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div id="modal-body"></div>
+        <div class="modal-actions" id="modal-actions"></div>
+      </div>
+    </div>
+
+    <!-- USER DETAILS MODAL -->
+    <div
+      class="modal-overlay"
+      id="user-modal"
+      onclick="if (event.target === this) this.classList.remove('open');"
+    >
+      <div class="modal-box">
+        <div class="modal-hdr">
+          <h3 id="user-modal-title">User Details</h3>
+          <button
+            class="modal-close"
+            onclick="
+              document.getElementById('user-modal').classList.remove('open')
+            "
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div id="user-modal-body"></div>
+        <div class="modal-actions" id="user-modal-actions"></div>
+      </div>
+    </div>
+  </body>
+</html>

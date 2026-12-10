@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account — Campus Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="icon" type="image/x-icon" href="IMAGES/favicon.ico">
+  <link rel="preconnect" href="https://ehcnikpygsesfhzziije.supabase.co" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="lib/supabase.min.js"></script>
+  <style>
+    :root{--bg:#F8FAFC;--fg:#111827;--card:#fff;--primary:#2563EB;--accent:#F97316;--muted:#6B7280;--border:#E5E7EB;--sec:#F1F5F9;--success:#10B981;--destructive:#EF4444;--grad:linear-gradient(135deg,#2563EB,#1D4ED8)}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;padding-bottom:24px}
+    a{text-decoration:none;color:inherit}button{cursor:pointer;font-family:inherit}
+
+    .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+    .nav-in{max-width:1280px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px}
+    .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.15rem}
+    .logo-icon{width:32px;height:32px;border-radius:8px;background:var(--grad);display:flex;align-items:center;justify-content:center}
+    .logo span{color:var(--primary)}
+    .nav-right{display:flex;align-items:center;gap:8px}
+    .btn-li{padding:7px 15px;border-radius:10px;font-weight:600;font-size:.875rem;color:var(--fg);background:transparent;border:none}.btn-li:hover{background:var(--sec)}
+    .btn-su{padding:7px 15px;border-radius:10px;font-weight:600;font-size:.875rem;background:var(--primary);color:#fff;border:none}.btn-su:hover{opacity:.9}
+
+    .page{padding:40px 16px;display:flex;align-items:flex-start;justify-content:center;min-height:calc(100vh - 60px)}
+
+    .auth-card{background:var(--card);border-radius:20px;border:1px solid var(--border);padding:36px 32px;width:100%;max-width:520px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+    @media(max-width:480px){.auth-card{padding:24px 18px}}
+    .auth-card h1{font-size:1.5rem;font-weight:700;text-align:center;margin-bottom:26px}
+
+    .fg{margin-bottom:16px}
+    .fl{display:block;font-size:.82rem;font-weight:600;color:var(--fg);margin-bottom:5px}
+    .fl .opt{color:var(--muted);font-weight:400}
+    .fi{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:.9rem;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s;appearance:none}
+    .fi::placeholder{color:var(--muted)}.fi:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+    .fi.err{border-color:var(--destructive);box-shadow:0 0 0 3px rgba(239,68,68,.1)}
+    select.fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 24 24' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;cursor:pointer}
+    textarea.fi{resize:vertical;min-height:80px}
+
+    /* PHONE WITH COUNTRY CODE */
+    .phone-row{display:flex;gap:8px}
+    .cc-select{width:120px;flex-shrink:0;padding:11px 10px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:.82rem;font-family:inherit;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' viewBox='0 0 24 24' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px;transition:border-color .2s,box-shadow .2s}
+    .cc-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+    .phone-fi{flex:1}
+
+    /* INPUT WITH TOGGLE */
+    .pw-wrap{position:relative}.pw-wrap .fi{padding-right:44px}
+    .toggle-pw{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);display:flex;align-items:center;transition:color .2s}.toggle-pw:hover{color:var(--fg)}
+
+    .ferr{color:var(--destructive);font-size:.77rem;margin-top:3px;display:none}
+
+    /* ROLE TOGGLE */
+    .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .role-btn{padding:14px 10px;border-radius:12px;border:2px solid var(--border);background:#fff;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;font-family:inherit}
+    .role-btn:hover{border-color:rgba(37,99,235,.35)}
+    .role-btn.active{border-color:var(--primary);background:rgba(37,99,235,.05);color:var(--primary)}
+    .role-btn .rt{font-weight:700;font-size:.95rem;display:block;margin-bottom:2px}
+    .role-btn .rs{font-size:.72rem;color:var(--muted);display:block}
+    .role-btn.active .rs{color:var(--primary);opacity:.7}
+
+    /* VENDOR SECTION */
+    .vendor-sec{margin-top:6px;padding-top:18px;border-top:1px solid var(--border);display:none}
+    .vendor-sec.show{display:block}
+    .vsec-label{font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:14px}
+
+    /* SUBMIT */
+    .btn-sub{width:100%;padding:13px;background:var(--primary);color:#fff;border:none;border-radius:12px;font-weight:700;font-size:.95rem;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s,box-shadow .2s;margin-top:6px}
+    .btn-sub:hover{opacity:.92;box-shadow:0 4px 16px rgba(37,99,235,.35)}.btn-sub:disabled{opacity:.6;cursor:not-allowed}
+    .spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+
+    .alert{border-radius:12px;padding:11px 15px;font-size:.82rem;font-weight:500;margin-bottom:18px;display:none}
+    .alert.err{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;display:block}
+    .alert.ok{background:#f0fdf4;color:#166534;border:1px solid #86efac;display:block}
+
+    .auth-foot{text-align:center;margin-top:22px;font-size:.82rem;color:var(--muted)}.auth-foot a{color:var(--primary);font-weight:700}.auth-foot a:hover{text-decoration:underline}
+
+    .hint{font-size:.72rem;color:var(--muted);margin-top:3px;display:block;text-align:right}
+
+    /* AWAITING-VERIFICATION POPUP */
+    body.vo-open{overflow:hidden}
+    .vo{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+    .vo.show{display:flex;animation:voFade .25s ease}
+    @keyframes voFade{from{opacity:0}to{opacity:1}}
+    @keyframes voPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+    .vo-card{background:#fff;border-radius:24px;padding:34px 26px 24px;width:100%;max-width:400px;text-align:center;box-shadow:0 24px 60px -12px rgba(0,0,0,.35);animation:voPop .3s ease}
+    .vo-mail{position:relative;width:84px;height:84px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
+    .vo-mail::before,.vo-mail::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(37,99,235,.16);animation:voRing 2s ease-out infinite}
+    .vo-mail::after{animation-delay:1s}
+    @keyframes voRing{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+    .vo-mail-ic{position:relative;width:60px;height:60px;border-radius:18px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(37,99,235,.35);animation:voFloat 2.4s ease-in-out infinite}
+    @keyframes voFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    .vo-card h2{font-size:1.3rem;font-weight:800;margin-bottom:6px}
+    .vo-card .vo-sub{font-size:.88rem;color:var(--muted);line-height:1.5}
+    .vo-email{font-size:.9rem;font-weight:700;color:var(--primary);word-break:break-all;margin:10px 0 16px}
+    .vo-wait{display:flex;align-items:center;justify-content:center;gap:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px;margin-bottom:16px;font-size:.8rem;font-weight:600;color:#1e40af}
+    .vo-wait.done{background:#f0fdf4;border-color:#86efac;color:#166534}
+    .vo-dots{display:inline-flex;gap:4px}
+    .vo-dots i{width:7px;height:7px;border-radius:50%;background:var(--primary);animation:voDot 1.2s infinite ease-in-out}
+    .vo-dots i:nth-child(2){animation-delay:.18s}.vo-dots i:nth-child(3){animation-delay:.36s}
+    @keyframes voDot{0%,80%,100%{transform:scale(.55);opacity:.45}40%{transform:scale(1);opacity:1}}
+    .vo-resend{width:100%;background:none;border:1px solid var(--border);border-radius:12px;padding:11px;font-size:.84rem;font-weight:600;color:var(--fg)}
+    .vo-resend:disabled{opacity:.55;cursor:not-allowed}
+    .vo-msg{font-size:.76rem;color:var(--muted);margin-top:8px;min-height:1em}
+    .vo-close{background:none;border:none;color:var(--muted);font-size:.78rem;text-decoration:underline;margin-top:10px}
+
+    .toast-wrap{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+    .toast{padding:11px 18px;border-radius:12px;font-size:.82rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.15);max-width:300px;animation:fi .3s ease}
+    .toast.ok{background:var(--success);color:#fff}.toast.err{background:var(--destructive);color:#fff}
+    @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+  <link rel="stylesheet" href="cm-extras.css" />
+  <script src="cm-extras.js"></script>
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+  <a href="index.html" class="logo"><div class="logo-icon" style="background:none;overflow:hidden;padding:0"><img src="IMAGES/LOGO.png" alt="Campus Market" style="width:32px;height:32px;object-fit:contain;border-radius:8px"/></div>Campus<span>Market</span></a>
+  <div class="nav-right"><a href="login.html" class="btn-li">Log in</a><a href="signup.html" class="btn-su">Sign up</a></div>
+</div></nav>
+
+<div class="page"><div class="auth-card">
+  <h1>Create Account</h1>
+  <div class="alert" id="alert"></div>
+  <form id="form" novalidate>
+
+    <div class="fg"><label class="fl">Full Name</label>
+      <input type="text" id="full_name" class="fi" placeholder="John Doe" required autocomplete="name"/>
+      <span class="ferr" id="err-name">Please enter your full name.</span>
+    </div>
+
+    <div class="fg"><label class="fl">Email</label>
+      <input type="email" id="email" class="fi" placeholder="you@email.com" required autocomplete="email"/>
+      <span class="ferr" id="err-email">Please enter a valid email address.</span>
+    </div>
+
+    <div class="fg"><label class="fl">Phone Number</label>
+      <div class="phone-row">
+        <select class="cc-select" id="country_code">
+          <option value="234">+234</option>
+        </select>
+        <input type="tel" id="phone" class="fi phone-fi" placeholder="08012345678" required autocomplete="tel"/>
+      </div>
+      <span class="ferr" id="err-phone">Please enter your phone number.</span>
+    </div>
+
+    <div class="fg"><label class="fl">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="password" class="fi" placeholder="Min 6 characters" required autocomplete="new-password"/>
+        <button type="button" class="toggle-pw" onclick="togglePw()">
+          <svg id="eye" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <span class="ferr" id="err-pw">Password must be at least 6 characters.</span>
+    </div>
+
+    <div class="fg"><label class="fl">Confirm Password</label>
+      <input type="password" id="confirm_pw" class="fi" placeholder="••••••••" required autocomplete="new-password"/>
+      <span class="ferr" id="err-cpw">Passwords do not match.</span>
+    </div>
+
+    <div class="fg"><label class="fl">I want to</label>
+      <div class="role-grid">
+        <button type="button" class="role-btn active" id="role-buyer" onclick="setRole('buyer')">
+          <span class="rt">Buy</span><span class="rs">Browse &amp; shop</span>
+        </button>
+        <button type="button" class="role-btn" id="role-vendor" onclick="setRole('vendor')">
+          <span class="rt">Sell</span><span class="rs">List &amp; earn</span>
+        </button>
+      </div>
+    </div>
+    <input type="hidden" id="role" value="buyer"/>
+    <div id="slots-signup" style="margin:-4px 0 14px;display:none"></div>
+
+    <div class="fg"><label class="fl">School / Campus</label>
+      <select id="school" class="fi"><option value="">Select your school</option><option value="Abia State University">Abia State University</option>
+<option value="Abubakar Tafawa Balewa University">Abubakar Tafawa Balewa University</option>
+<option value="Achievers University, Owo">Achievers University, Owo</option>
+<option value="Adamawa State University">Adamawa State University</option>
+<option value="Adekunle Ajasin University">Adekunle Ajasin University</option>
+<option value="Adeleke University">Adeleke University</option>
+<option value="Admiralty University of Nigeria">Admiralty University of Nigeria</option>
+<option value="Afe Babalola University">Afe Babalola University</option>
+<option value="African University of Science and Technology">African University of Science and Technology</option>
+<option value="Ahmadu Bello University">Ahmadu Bello University</option>
+<option value="Ajayi Crowther University">Ajayi Crowther University</option>
+<option value="Akwa Ibom State University">Akwa Ibom State University</option>
+<option value="Al-Hikmah University">Al-Hikmah University</option>
+<option value="Al-Qalam University, Katsina">Al-Qalam University, Katsina</option>
+<option value="Alex Ekwueme Federal University">Alex Ekwueme Federal University</option>
+<option value="Ambrose Alli University">Ambrose Alli University</option>
+<option value="American University of Nigeria">American University of Nigeria</option>
+<option value="Anchor University, Lagos">Anchor University, Lagos</option>
+<option value="Arthur Jarvis University">Arthur Jarvis University</option>
+<option value="Atiba University">Atiba University</option>
+<option value="Augustine University">Augustine University</option>
+<option value="Babcock University">Babcock University</option>
+<option value="Bamidele Olumilua University of Education, Science and Technology, Ikere-Ekiti">Bamidele Olumilua University of Education, Science and Technology, Ikere-Ekiti</option>
+<option value="Bauchi State University">Bauchi State University</option>
+<option value="Bayero University Kano">Bayero University Kano</option>
+<option value="Baze University">Baze University</option>
+<option value="Bells University of Technology">Bells University of Technology</option>
+<option value="Benson Idahosa University">Benson Idahosa University</option>
+<option value="Benue State University">Benue State University</option>
+<option value="Bingham University">Bingham University</option>
+<option value="Borno State University">Borno State University</option>
+<option value="Bowen University">Bowen University</option>
+<option value="Caleb University">Caleb University</option>
+<option value="Caritas University">Caritas University</option>
+<option value="Chrisland University">Chrisland University</option>
+<option value="Christopher University">Christopher University</option>
+<option value="Chukwuemeka Odumegwu Ojukwu University">Chukwuemeka Odumegwu Ojukwu University</option>
+<option value="Clifford University">Clifford University</option>
+<option value="Coal City University">Coal City University</option>
+<option value="Covenant University">Covenant University</option>
+<option value="Crawford University">Crawford University</option>
+<option value="Crescent University, Abeokuta">Crescent University, Abeokuta</option>
+<option value="Crown Hill University">Crown Hill University</option>
+<option value="Delta State University, Abraka">Delta State University, Abraka</option>
+<option value="Dominican University, Ibadan">Dominican University, Ibadan</option>
+<option value="Ebonyi State University">Ebonyi State University</option>
+<option value="Edo State University Uzairue">Edo State University Uzairue</option>
+<option value="Edwin Clark University">Edwin Clark University</option>
+<option value="Ekiti State University, Ado Ekiti">Ekiti State University, Ado Ekiti</option>
+<option value="Eko University of Medical and Health Sciences">Eko University of Medical and Health Sciences</option>
+<option value="Elizade University">Elizade University</option>
+<option value="Enugu State University of Science and Technology">Enugu State University of Science and Technology</option>
+<option value="Evangel University, Akaeze">Evangel University, Akaeze</option>
+<option value="Federal University of Agriculture, Abeokuta">Federal University of Agriculture, Abeokuta</option>
+<option value="Federal University of Petroleum Resources">Federal University of Petroleum Resources</option>
+<option value="Federal University of Technology, Akure">Federal University of Technology, Akure</option>
+<option value="Federal University of Technology, Minna">Federal University of Technology, Minna</option>
+<option value="Federal University of Technology, Owerri">Federal University of Technology, Owerri</option>
+<option value="Federal University, Birnin Kebbi">Federal University, Birnin Kebbi</option>
+<option value="Federal University, Dutse">Federal University, Dutse</option>
+<option value="Federal University, Dutsin-Ma">Federal University, Dutsin-Ma</option>
+<option value="Federal University, Gashua">Federal University, Gashua</option>
+<option value="Federal University, Gusau">Federal University, Gusau</option>
+<option value="Federal University, Kashere">Federal University, Kashere</option>
+<option value="Federal University, Lafia">Federal University, Lafia</option>
+<option value="Federal University, Lokoja">Federal University, Lokoja</option>
+<option value="Federal University, Otuoke">Federal University, Otuoke</option>
+<option value="Federal University, Oye-Ekiti">Federal University, Oye-Ekiti</option>
+<option value="Federal University, Wukari">Federal University, Wukari</option>
+<option value="Fountain University, Osogbo">Fountain University, Osogbo</option>
+<option value="Glorious Vision University">Glorious Vision University</option>
+<option value="Godfrey Okoye University">Godfrey Okoye University</option>
+<option value="Gombe State University">Gombe State University</option>
+<option value="Gombe State University of Science and Technology">Gombe State University of Science and Technology</option>
+<option value="Gregory University, Uturu">Gregory University, Uturu</option>
+<option value="Hallmark University, Ijebu-Itele">Hallmark University, Ijebu-Itele</option>
+<option value="Hezekiah University">Hezekiah University</option>
+<option value="Ibrahim Badamasi Babangida University">Ibrahim Badamasi Babangida University</option>
+<option value="Igbinedion University Okada">Igbinedion University Okada</option>
+<option value="Ignatius Ajuru University of Education">Ignatius Ajuru University of Education</option>
+<option value="Imo State University">Imo State University</option>
+<option value="Joseph Ayo Babalola University">Joseph Ayo Babalola University</option>
+<option value="Joseph Sarwuan Tarkaa University">Joseph Sarwuan Tarkaa University</option>
+<option value="Kaduna State University">Kaduna State University</option>
+<option value="Kano University of Science and Technology">Kano University of Science and Technology</option>
+<option value="Karl Kuum University">Karl Kuum University</option>
+<option value="Kebbi State University of Science and Technology">Kebbi State University of Science and Technology</option>
+<option value="Kings University">Kings University</option>
+<option value="Kingsley Ozumba Mbadiwe University">Kingsley Ozumba Mbadiwe University</option>
+<option value="Kola Daisi University">Kola Daisi University</option>
+<option value="Kwara State University">Kwara State University</option>
+<option value="Kwararafa University, Wukari">Kwararafa University, Wukari</option>
+<option value="Ladoke Akintola University of Technology">Ladoke Akintola University of Technology</option>
+<option value="Lagos State University">Lagos State University</option>
+<option value="Landmark University">Landmark University</option>
+<option value="Lead City University">Lead City University</option>
+<option value="Legacy University, Okija">Legacy University, Okija</option>
+<option value="Madonna University, Nigeria">Madonna University, Nigeria</option>
+<option value="Mcpherson University">Mcpherson University</option>
+<option value="Mewar International University">Mewar International University</option>
+<option value="Michael and Cecilia Ibru University">Michael and Cecilia Ibru University</option>
+<option value="Michael Okpara University of Agriculture">Michael Okpara University of Agriculture</option>
+<option value="Modibbo Adama University, Yola">Modibbo Adama University, Yola</option>
+<option value="Moshood Abiola Polytechnic, Abeokuta">Moshood Abiola Polytechnic, Abeokuta</option>
+<option value="Mountain Top University">Mountain Top University</option>
+<option value="Nasarawa State University">Nasarawa State University</option>
+<option value="Niger Delta University">Niger Delta University</option>
+<option value="Nigerian Maritime University, Okerenkoko">Nigerian Maritime University, Okerenkoko</option>
+<option value="Nile University of Nigeria">Nile University of Nigeria</option>
+<option value="Nnamdi Azikiwe University">Nnamdi Azikiwe University</option>
+<option value="Northwest University, Kano">Northwest University, Kano</option>
+<option value="Novena University">Novena University</option>
+<option value="Obafemi Awolowo University">Obafemi Awolowo University</option>
+<option value="Obong University">Obong University</option>
+<option value="Oduduwa University">Oduduwa University</option>
+<option value="Olabisi Onabanjo University">Olabisi Onabanjo University</option>
+<option value="Olusegun Agagu University of Science and Technology">Olusegun Agagu University of Science and Technology</option>
+<option value="Osun State University">Osun State University</option>
+<option value="PAMO University of Medical Sciences">PAMO University of Medical Sciences</option>
+<option value="Pan-Atlantic University">Pan-Atlantic University</option>
+<option value="Paul University">Paul University</option>
+<option value="Peaceland University Enugu">Peaceland University Enugu</option>
+<option value="Plateau State University">Plateau State University</option>
+<option value="Precious Cornerstone University">Precious Cornerstone University</option>
+<option value="Prince Abubakar Audu University">Prince Abubakar Audu University</option>
+<option value="Redeemer's University">Redeemer's University</option>
+<option value="Renaissance University">Renaissance University</option>
+<option value="Rhema University">Rhema University</option>
+<option value="Ritman University">Ritman University</option>
+<option value="Rivers State University">Rivers State University</option>
+<option value="Salem University">Salem University</option>
+<option value="Skyline University Nigeria">Skyline University Nigeria</option>
+<option value="Sokoto State University">Sokoto State University</option>
+<option value="Southwestern University, Nigeria">Southwestern University, Nigeria</option>
+<option value="Spiritan University Nneochi">Spiritan University Nneochi</option>
+<option value="Sule Lamido University">Sule Lamido University</option>
+<option value="Summit University Offa">Summit University Offa</option>
+<option value="Tai Solarin University of Education">Tai Solarin University of Education</option>
+<option value="Tansian University">Tansian University</option>
+<option value="Taraba State University">Taraba State University</option>
+<option value="The Technical University">The Technical University</option>
+<option value="Thomas Adewumi University">Thomas Adewumi University</option>
+<option value="Umaru Musa Yar'Adua University">Umaru Musa Yar'Adua University</option>
+<option value="University of Abuja">University of Abuja</option>
+<option value="University of Africa">University of Africa</option>
+<option value="University of Benin">University of Benin</option>
+<option value="University of Calabar">University of Calabar</option>
+<option value="University of Cross River State">University of Cross River State</option>
+<option value="University of Ibadan">University of Ibadan</option>
+<option value="University of Ilorin">University of Ilorin</option>
+<option value="University of Jos">University of Jos</option>
+<option value="University of Lagos">University of Lagos</option>
+<option value="University of Maiduguri">University of Maiduguri</option>
+<option value="University of Medical Sciences">University of Medical Sciences</option>
+<option value="University of Mkar">University of Mkar</option>
+<option value="University of Nigeria">University of Nigeria</option>
+<option value="University of Port Harcourt">University of Port Harcourt</option>
+<option value="University of Uyo">University of Uyo</option>
+<option value="Usmanu Danfodio University">Usmanu Danfodio University</option>
+<option value="Veritas University">Veritas University</option>
+<option value="Wellspring University">Wellspring University</option>
+<option value="Wesley University Ondo">Wesley University Ondo</option>
+<option value="Western Delta University">Western Delta University</option>
+<option value="Yobe State University">Yobe State University</option>
+<option value="Zamfara State University">Zamfara State University</option></select>
+    </div>
+
+    <div class="fg"><label class="fl">Department <span class="opt">(optional)</span></label>
+      <input type="text" id="department" class="fi" placeholder="e.g. Computer Science"/>
+    </div>
+
+    <!-- VENDOR SECTION -->
+    <div class="vendor-sec" id="vendor-sec">
+      <p class="vsec-label">Vendor Details</p>
+
+      <div class="fg"><label class="fl">Business / Brand Name</label>
+        <input type="text" id="biz_name" class="fi" placeholder="Your brand name" maxlength="14" oninput="document.getElementById('biz-count').textContent=this.value.length+'/14'"/>
+        <span class="hint" id="biz-count">0/14</span>
+        <span class="ferr" id="err-biz">Please enter your brand name (max 14 characters).</span>
+      </div>
+
+      <div class="fg"><label class="fl">What do you sell?</label>
+        <select id="vendor_type" class="fi">
+          <option value="product">Products</option>
+          <option value="service">Services</option>
+          <option value="both">Both</option>
+        </select>
+      </div>
+
+      <div class="fg"><label class="fl">WhatsApp Number</label>
+        <div class="phone-row">
+          <select class="cc-select" id="wa_code">
+            <option value="234">Nigeria </option>
+          </select>
+          <input type="tel" id="wa_number" class="fi phone-fi" placeholder="08012345678"/>
+        </div>
+        <span class="ferr" id="err-wa">Please enter your WhatsApp number.</span>
+      </div>
+
+      <div class="fg"><label class="fl">Short Bio</label>
+        <textarea id="bio" class="fi" placeholder="Tell buyers about your business..."></textarea>
+      </div>
+    </div>
+
+    <!-- REFERRAL FIELD (shown for all roles) -->
+    <div class="fg" id="ref-field-wrap" style="display:none">
+      <label class="fl">Referral Code <span class="opt">(optional)</span></label>
+      <input type="text" id="referral_code" class="fi" placeholder="e.g. CM-SHOPNA-0001" style="text-transform:uppercase;letter-spacing:.05em"/>
+      <span style="font-size:.73rem;color:var(--muted);margin-top:4px;display:block">Enter the referral code of the vendor who invited you</span>
+    </div>
+
+    <div id="cm-captcha" style="margin-bottom:10px"></div>
+    <button type="submit" class="btn-sub" id="sub-btn"><span id="sub-text">Create Account</span></button>
+  </form>
+  <p class="auth-foot">Already have an account? <a href="login.html">Log in</a></p>
+  <p style="text-align:center;font-size:.76rem;color:var(--muted);margin-top:14px">
+    <a href="privacy-policy.html" style="color:var(--muted);text-decoration:underline">Privacy Policy</a>
+    &nbsp;·&nbsp;
+    <a href="terms.html" style="color:var(--muted);text-decoration:underline">Terms of Service</a>
+  </p>
+</div></div>
+
+<!-- AWAITING VERIFICATION POPUP -->
+<div class="vo" id="verify-overlay" role="dialog" aria-modal="true" aria-labelledby="vo-title">
+  <div class="vo-card">
+    <div class="vo-mail"><div class="vo-mail-ic">
+      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg>
+    </div></div>
+    <h2 id="vo-title">Awaiting verification</h2>
+    <p class="vo-sub">Check your email for the verification link we just sent to</p>
+    <p class="vo-email" id="vo-email"></p>
+    <div class="vo-wait" id="vo-wait"><span class="vo-dots"><i></i><i></i><i></i></span><span id="vo-wait-txt">Waiting for you to verify…</span></div>
+    <button type="button" class="vo-resend" id="resend-btn" onclick="resendVerification()">Resend verification email</button>
+    <p class="vo-msg" id="resend-msg">Can't see it? Check your spam or junk folder.</p>
+    <button type="button" class="vo-close" onclick="closeVerifyPopup()">Wrong email? Close and try again</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+const SB_URL='https://ehcnikpygsesfhzziije.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVoY25pa3B5Z3Nlc2ZoenppaWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyOTM0MzcsImV4cCI6MjA5MDg2OTQzN30.CgR_2mDSBURRZHkkTmdOJF7qJnS8LFLnROrYVrxCOEg';
+const db=supabase.createClient(SB_URL,SB_KEY,{auth:{storage:localStorage,persistSession:true,autoRefreshToken:true}});
+
+function toast(msg,type='ok'){const w=document.getElementById('toasts');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;w.appendChild(t);setTimeout(()=>t.remove(),4500)}
+
+function togglePw(){const i=document.getElementById('password'),ic=document.getElementById('eye'),h=i.type==='password';i.type=h?'text':'password';ic.innerHTML=h?`<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`:`<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`}
+
+function setRole(r){
+  document.getElementById('role').value=r;
+  document.getElementById('role-buyer').classList.toggle('active',r==='buyer');
+  document.getElementById('role-vendor').classList.toggle('active',r==='vendor');
+  const vs=document.getElementById('vendor-sec');
+  vs.classList.toggle('show',r==='vendor');
+  document.getElementById('biz_name').required=r==='vendor';
+  if(r==='vendor'&&!window.__slotsLoaded){window.__slotsLoaded=1;cmSlots(db,document.getElementById('slots-signup'));}
+  document.getElementById('wa_number').required=r==='vendor';
+  // Show referral field for vendors only
+  document.getElementById('ref-field-wrap').style.display=r==='vendor'?'block':'none';
+}
+
+function buildPhone(codeId,phoneId){
+  const code=document.getElementById(codeId).value;
+  let num=document.getElementById(phoneId).value.replace(/\D/g,'');
+  if(num.startsWith('0'))num=num.slice(1);
+  return code+num;
+}
+
+async function loadSchools(){
+  const sel=document.getElementById('school');
+  const fb=["Abia State University", "Abubakar Tafawa Balewa University", "Achievers University, Owo", "Adamawa State University", "Adekunle Ajasin University", "Adeleke University", "Admiralty University of Nigeria", "Afe Babalola University", "African University of Science and Technology", "Ahmadu Bello University", "Ajayi Crowther University", "Akwa Ibom State University", "Al-Hikmah University", "Al-Qalam University, Katsina", "Alex Ekwueme Federal University", "Ambrose Alli University", "American University of Nigeria", "Anchor University, Lagos", "Arthur Jarvis University", "Atiba University", "Augustine University", "Babcock University", "Bamidele Olumilua University of Education, Science and Technology, Ikere-Ekiti", "Bauchi State University", "Bayero University Kano", "Baze University", "Bells University of Technology", "Benson Idahosa University", "Benue State University", "Bingham University", "Borno State University", "Bowen University", "Caleb University", "Caritas University", "Chrisland University", "Christopher University", "Chukwuemeka Odumegwu Ojukwu University", "Clifford University", "Coal City University", "Covenant University", "Crawford University", "Crescent University, Abeokuta", "Crown Hill University", "Delta State University, Abraka", "Dominican University, Ibadan", "Ebonyi State University", "Edo State University Uzairue", "Edwin Clark University", "Ekiti State University, Ado Ekiti", "Eko University of Medical and Health Sciences", "Elizade University", "Enugu State University of Science and Technology", "Evangel University, Akaeze", "Federal University of Agriculture, Abeokuta", "Federal University of Petroleum Resources", "Federal University of Technology, Akure", "Federal University of Technology, Minna", "Federal University of Technology, Owerri", "Federal University, Birnin Kebbi", "Federal University, Dutse", "Federal University, Dutsin-Ma", "Federal University, Gashua", "Federal University, Gusau", "Federal University, Kashere", "Federal University, Lafia", "Federal University, Lokoja", "Federal University, Otuoke", "Federal University, Oye-Ekiti", "Federal University, Wukari", "Fountain University, Osogbo", "Glorious Vision University", "Godfrey Okoye University", "Gombe State University", "Gombe State University of Science and Technology", "Gregory University, Uturu", "Hallmark University, Ijebu-Itele", "Hezekiah University", "Ibrahim Badamasi Babangida University", "Igbinedion University Okada", "Ignatius Ajuru University of Education", "Imo State University", "Joseph Ayo Babalola University", "Joseph Sarwuan Tarkaa University", "Kaduna State University", "Kano University of Science and Technology", "Karl Kuum University", "Kebbi State University of Science and Technology", "Kings University", "Kingsley Ozumba Mbadiwe University", "Kola Daisi University", "Kwara State University", "Kwararafa University, Wukari", "Ladoke Akintola University of Technology", "Lagos State University", "Landmark University", "Lead City University", "Legacy University, Okija", "Madonna University, Nigeria", "Mcpherson University", "Mewar International University", "Michael and Cecilia Ibru University", "Michael Okpara University of Agriculture", "Modibbo Adama University, Yola", "Moshood Abiola Polytechnic, Abeokuta", "Mountain Top University", "Nasarawa State University", "Niger Delta University", "Nigerian Maritime University, Okerenkoko", "Nile University of Nigeria", "Nnamdi Azikiwe University", "Northwest University, Kano", "Novena University", "Obafemi Awolowo University", "Obong University", "Oduduwa University", "Olabisi Onabanjo University", "Olusegun Agagu University of Science and Technology", "Osun State University", "PAMO University of Medical Sciences", "Pan-Atlantic University", "Paul University", "Peaceland University Enugu", "Plateau State University", "Precious Cornerstone University", "Prince Abubakar Audu University", "Redeemer's University", "Renaissance University", "Rhema University", "Ritman University", "Rivers State University", "Salem University", "Skyline University Nigeria", "Sokoto State University", "Southwestern University, Nigeria", "Spiritan University Nneochi", "Sule Lamido University", "Summit University Offa", "Tai Solarin University of Education", "Tansian University", "Taraba State University", "The Technical University", "Thomas Adewumi University", "Umaru Musa YarAdua University", "University of Abuja", "University of Africa", "University of Benin", "University of Calabar", "University of Cross River State", "University of Ibadan", "University of Ilorin", "University of Jos", "University of Lagos", "University of Maiduguri", "University of Medical Sciences", "University of Mkar", "University of Nigeria", "University of Port Harcourt", "University of Uyo", "Usmanu Danfodio University", "Veritas University", "Wellspring University", "Wesley University Ondo", "Western Delta University", "Yobe State University", "Zamfara State University"];
+  const have=new Set(Array.from(sel.options).map(o=>o.value));
+  const add=n=>{if(!n||have.has(n))return;have.add(n);const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)};
+  try{const{data}=await db.from('schools').select('*').order('name');(data&&data.length?data.map(s=>s.name):fb).forEach(add);}
+  catch{fb.forEach(add);}
+}
+
+function showErr(id,show){const e=document.getElementById('err-'+id),i=document.getElementById(id);if(e)e.style.display=show?'block':'none';if(i)i.classList.toggle('err',show);}
+function clearErrs(){['name','email','phone','pw','cpw','biz','wa'].forEach(id=>showErr(id,false));const a=document.getElementById('alert');a.className='alert';a.textContent='';}
+function setLoading(v){const b=document.getElementById('sub-btn');b.disabled=v;b.innerHTML=v?'<div class="spin"></div>':'<span id="sub-text">Create Account</span>';}
+
+document.getElementById('form').addEventListener('submit',async e=>{
+  e.preventDefault();clearErrs();
+  const name=document.getElementById('full_name').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const phone=buildPhone('country_code','phone');
+  const pw=document.getElementById('password').value;
+  const cpw=document.getElementById('confirm_pw').value;
+  const role=document.getElementById('role').value;
+  const school=document.getElementById('school').value;
+  const dept=document.getElementById('department').value.trim();
+  const bizName=document.getElementById('biz_name').value.trim();
+  const vendorType=document.getElementById('vendor_type').value;
+  const waRaw=document.getElementById('wa_number').value.trim();
+  const waNum=waRaw?buildPhone('wa_code','wa_number'):'';
+  const bio=document.getElementById('bio').value.trim();
+
+  let valid=true;
+  if(!name){showErr('name',true);valid=false;}
+  if(!email||!/\S+@\S+\.\S+/.test(email)){showErr('email',true);valid=false;}
+  if(!document.getElementById('phone').value.trim()){showErr('phone',true);valid=false;}
+  if(pw.length<6){showErr('pw',true);valid=false;}
+  if(pw!==cpw){showErr('cpw',true);valid=false;}
+  if(role==='vendor'&&(!bizName||bizName.length>14)){showErr('biz',true);valid=false;}
+  if(role==='vendor'&&!waRaw){showErr('wa',true);valid=false;}
+  if(!valid)return;
+
+  const cap=window.cmCaptcha?cmCaptcha.require('cm-captcha'):undefined;
+  if(cap===null){const a=document.getElementById('alert');a.textContent=cmCaptcha.message;a.className='alert err';return;}
+  setLoading(true);
+  const refCode=(document.getElementById('referral_code').value||'').trim().toUpperCase();
+  const meta={full_name:name,phone,role,school,department:dept,...(role==='vendor'?{business_name:bizName,vendor_type:vendorType,whatsapp_number:waNum,bio,referred_by_code:refCode||null}:{})};
+  const{data:signData,error}=await db.auth.signUp({email,password:pw,options:{data:meta,emailRedirectTo:'https://campusmarket.ng/verify-callback.html',captchaToken:cap}});
+  setLoading(false);
+
+  if(error){
+    let msg=error.message||'Something went wrong. Please try again.';
+    if(window.cmCaptcha&&cmCaptcha.isErr(msg)){const a0=document.getElementById('alert');a0.textContent=cmCaptcha.message;a0.className='alert err';return;}
+    if(msg.includes('already registered')||msg.includes('already been registered'))msg='An account with this email already exists. Try logging in instead.';
+    else if(/rate limit/i.test(msg))msg='Too many attempts. Please wait a few minutes and try again.';
+    const a=document.getElementById('alert');a.textContent=msg;a.className='alert err';return;
+  }
+
+  // the sign-up itself sent verification email #1 (counts toward the 2-per-hour limit)
+  if(window.cmAuthEmailNote)cmAuthEmailNote('verify',email);
+
+  // Email already registered & confirmed: Supabase returns a user with no identities instead of an error
+  if(signData&&signData.user&&Array.isArray(signData.user.identities)&&signData.user.identities.length===0){
+    const a=document.getElementById('alert');a.textContent='An account with this email already exists. Try logging in instead.';a.className='alert err';return;
+  }
+
+  // Email confirmation switched off on the backend: user is already signed in
+  if(signData&&signData.session){window.location.href='index.html';return;}
+
+  // Normal path: dim the page and show the "Awaiting verification" popup
+  openVerifyPopup(email);
+});
+
+// ── AWAITING VERIFICATION POPUP ──
+let VERIFY_EMAIL='',verifyPollTimer=null,resendCooldownTimer=null,verifyListenersOn=false;
+
+function openVerifyPopup(email){
+  VERIFY_EMAIL=email;
+  document.getElementById('vo-email').textContent=email;
+  const w=document.getElementById('vo-wait');w.className='vo-wait';
+  w.innerHTML='<span class="vo-dots"><i></i><i></i><i></i></span><span id="vo-wait-txt">Waiting for you to verify…</span>';
+  document.getElementById('resend-msg').textContent="Can't see it? Check your spam or junk folder.";
+  document.getElementById('verify-overlay').classList.add('show');
+  document.body.classList.add('vo-open');
+  watchForVerification();
+  startResendCooldown(45);
+}
+
+function closeVerifyPopup(){
+  clearInterval(verifyPollTimer);clearInterval(resendCooldownTimer);
+  document.getElementById('verify-overlay').classList.remove('show');
+  document.body.classList.remove('vo-open');
+}
+
+// Poll + cross-tab detection: once the user taps the link (this tab, another tab,
+// or the mail app on the same phone) the session appears and we send them straight in.
+function watchForVerification(){
+  const check=async()=>{
+    const{data:{session}}=await db.auth.getSession();
+    if(session?.user){
+      clearInterval(verifyPollTimer);clearInterval(resendCooldownTimer);
+      const w=document.getElementById('vo-wait');
+      if(w){w.className='vo-wait done';w.innerHTML='<span>Verified! Taking you in…</span>';}
+      setTimeout(()=>{window.location.href='index.html';},900);
+    }
+  };
+  clearInterval(verifyPollTimer);
+  verifyPollTimer=setInterval(check,4000);
+  if(!verifyListenersOn){
+    verifyListenersOn=true;
+    window.addEventListener('storage',e=>{if(e.key&&e.key.toLowerCase().includes('supabase'))check();});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+  }
+}
+
+function startResendCooldown(seconds){
+  const btn=document.getElementById('resend-btn');
+  if(!btn)return;
+  let left=seconds;
+  btn.disabled=true;btn.textContent=`Resend verification email (${left}s)`;
+  clearInterval(resendCooldownTimer);
+  resendCooldownTimer=setInterval(()=>{
+    left--;
+    if(left<=0){
+      clearInterval(resendCooldownTimer);
+      btn.disabled=false;btn.textContent='Resend verification email';
+    }else btn.textContent=`Resend verification email (${left}s)`;
+  },1000);
+}
+
+async function resendVerification(){
+  const btn=document.getElementById('resend-btn');
+  const msg=document.getElementById('resend-msg');
+  if(!btn||btn.disabled||!VERIFY_EMAIL)return;
+  btn.disabled=true;btn.textContent='Sending...';
+  const out=await cmAuthEmail(db,'verify',VERIFY_EMAIL);
+  if(msg){msg.textContent=out.ok?'Sent! Check your inbox (and spam folder).':(out.message||'Could not resend. Try again shortly.');msg.style.color=out.ok?'':'#b91c1c';}
+  if(out.limited){btn.textContent='Limit reached';return;}
+  startResendCooldown(45);
+}
+
+(async()=>{const{data:{session}}=await db.auth.getSession();if(session?.user)window.location.href='index.html';})();
+loadSchools();
+if(new URLSearchParams(location.search).get('role')==='vendor')setRole('vendor');
+// Auto-fill referral code from URL
+(function(){
+  const ref=new URLSearchParams(window.location.search).get('ref');
+  if(ref){
+    const inp=document.getElementById('referral_code');
+    if(inp){inp.value=ref.toUpperCase();}
+  }
+})();
+</script>
+</body>
+</html>

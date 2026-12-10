@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log In — Campus Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/x-icon" href="IMAGES/favicon.ico">
+  <link rel="preconnect" href="https://ehcnikpygsesfhzziije.supabase.co" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="lib/supabase.min.js"></script>
+  <style>
+    :root {
+      --background: #F8FAFC;
+      --foreground: #111827;
+      --card: #FFFFFF;
+      --primary: #2563EB;
+      --primary-foreground: #FFFFFF;
+      --secondary: #F1F5F9;
+      --accent: #F97316;
+      --muted-foreground: #6B7280;
+      --border: #E5E7EB;
+      --success: #10B981;
+      --destructive: #EF4444;
+      --gradient-primary: linear-gradient(135deg, #2563EB, #1D4ED8);
+      --shadow-card: 0 1px 3px 0 rgba(0,0,0,0.06), 0 1px 2px -1px rgba(0,0,0,0.06);
+      --shadow-elevated: 0 10px 25px -5px rgba(0,0,0,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; font-family: inherit; }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 1.2rem; color: var(--foreground);
+    }
+    .nav-logo-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--gradient-primary);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo span { color: var(--primary); }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-link { color: var(--muted-foreground); font-weight: 500; font-size: 0.875rem; transition: color 0.2s; }
+    .nav-link:hover { color: var(--foreground); }
+    .nav-auth { display: flex; align-items: center; gap: 8px; }
+    .btn-nav-login {
+      padding: 8px 16px; border-radius: 10px;
+      font-weight: 600; font-size: 0.875rem;
+      color: var(--foreground); background: transparent; border: none;
+      transition: background 0.2s;
+    }
+    .btn-nav-login:hover { background: var(--secondary); }
+    .btn-nav-signup {
+      padding: 8px 16px; border-radius: 10px;
+      font-weight: 600; font-size: 0.875rem;
+      background: var(--primary); color: white; border: none;
+      transition: opacity 0.2s, box-shadow 0.2s;
+    }
+    .btn-nav-signup:hover { opacity: 0.9; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+    .hamburger { display: none; padding: 8px; background: none; border: none; }
+    .mobile-menu { display: none; background: white; border-bottom: 1px solid var(--border); padding: 16px; }
+    .mobile-menu.open { display: block; }
+    .mobile-menu a { display: block; padding: 10px 0; color: var(--muted-foreground); font-weight: 500; }
+    @media (max-width: 767px) {
+      .nav-links, .nav-auth { display: none; }
+      .hamburger { display: flex; }
+    }
+
+    /* ===== PAGE LAYOUT ===== */
+    .page-wrap {
+      min-height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 48px 16px;
+    }
+
+    /* ===== AUTH CARD ===== */
+    .auth-card {
+      background: var(--card);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 40px 36px;
+      width: 100%; max-width: 460px;
+      box-shadow: var(--shadow-card);
+    }
+    .auth-card h1 {
+      font-size: 1.5rem; font-weight: 700;
+      text-align: center; margin-bottom: 28px;
+      color: var(--foreground);
+    }
+
+    /* ===== FORM ===== */
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block; font-size: 0.875rem; font-weight: 600;
+      color: var(--foreground); margin-bottom: 6px;
+    }
+    .input-field {
+      width: 100%; padding: 12px 16px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--foreground);
+      font-size: 0.9375rem; font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .input-field::placeholder { color: var(--muted-foreground); }
+    .input-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .input-field.error { border-color: var(--destructive); box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+    .input-wrapper { position: relative; }
+    .input-wrapper .input-field { padding-right: 44px; }
+    .toggle-pw {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted-foreground);
+      padding: 4px; display: flex; align-items: center;
+      transition: color 0.2s;
+    }
+    .toggle-pw:hover { color: var(--foreground); }
+    .forgot-link {
+      display: block; text-align: right;
+      font-size: 0.875rem; color: var(--primary); font-weight: 500;
+      margin-top: 6px; transition: opacity 0.2s;
+    }
+    .forgot-link:hover { opacity: 0.75; text-decoration: underline; }
+    .field-error {
+      color: var(--destructive); font-size: 0.8rem;
+      margin-top: 4px; display: none;
+    }
+
+    /* ===== SUBMIT BUTTON ===== */
+    .btn-submit {
+      width: 100%; padding: 14px;
+      background: var(--primary); color: white;
+      border: none; border-radius: 12px;
+      font-weight: 700; font-size: 1rem;
+      font-family: inherit; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: opacity 0.2s, box-shadow 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+    .btn-submit:hover { opacity: 0.92; box-shadow: 0 4px 16px rgba(37,99,235,0.35); }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* ===== SPINNER ===== */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== DIVIDER ===== */
+    .auth-footer {
+      text-align: center; margin-top: 24px;
+      font-size: 0.875rem; color: var(--muted-foreground);
+    }
+    .auth-footer a { color: var(--primary); font-weight: 700; }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    /* ===== ERROR ALERT ===== */
+    .alert {
+      border-radius: 12px; padding: 12px 16px;
+      font-size: 0.875rem; font-weight: 500;
+      margin-bottom: 20px; display: none;
+    }
+    .alert.error { background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; display: block; }
+    .alert.success { background: #F0FDF4; color: #166534; border: 1px solid #86EFAC; display: block; }
+
+    /* ===== TOAST ===== */
+    .toast-wrap {
+      position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      padding: 12px 20px; border-radius: 12px;
+      font-size: 0.875rem; font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      animation: slideUp 0.3s ease;
+      max-width: 320px;
+    }
+    .toast.success { background: var(--success); color: white; }
+    .toast.error { background: var(--destructive); color: white; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===== FORGOT PASSWORD VIEW ===== */
+    #forgot-view { display: none; }
+    #login-view { display: block; }
+
+    /* Success state */
+    .success-box {
+      text-align: center; padding: 16px 0;
+    }
+    .success-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .success-box p { color: var(--muted-foreground); font-size: 0.9rem; margin-bottom: 20px; }
+    .success-box .email-highlight { color: var(--foreground); font-weight: 700; }
+  </style>
+  <link rel="stylesheet" href="cm-extras.css" />
+  <script src="cm-extras.js"></script>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon" style="background:none;overflow:hidden;padding:0"><img src="IMAGES/LOGO.png" alt="Campus Market" style="width:30px;height:30px;object-fit:contain;border-radius:7px"/></div>
+      Campus<span>Market</span>
+    </a>
+    <div class="nav-links">
+      <a href="marketplace.html" class="nav-link">Marketplace</a>
+      <a href="services.html" class="nav-link">Services</a>
+      <a href="become-vendor.html" class="nav-link">Sell on Campus</a>
+    </div>
+    <div class="nav-auth">
+      <a href="login.html" class="btn-nav-login">Log in</a>
+      <a href="signup.html" class="btn-nav-signup">Sign up</a>
+    </div>
+    <button class="hamburger" onclick="document.getElementById('mob-menu').classList.toggle('open')">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mob-menu">
+    <a href="marketplace.html">Marketplace</a>
+    <a href="services.html">Services</a>
+    <a href="become-vendor.html">Sell on Campus</a>
+    <a href="login.html" style="color:var(--foreground);font-weight:600;">Log in</a>
+    <a href="signup.html" style="color:var(--primary);font-weight:700;">Sign up</a>
+  </div>
+</nav>
+
+<!-- ===== MAIN ===== -->
+<div class="page-wrap">
+  <div class="auth-card">
+
+    <!-- ===== LOGIN VIEW ===== -->
+    <div id="login-view">
+      <h1>Welcome Back</h1>
+      <div class="alert" id="login-alert"></div>
+
+      <form id="login-form" novalidate>
+        <!-- Email -->
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input
+            type="email" id="email" name="email"
+            class="input-field" placeholder="you@email.com"
+            autocomplete="email" required
+          />
+          <span class="field-error" id="email-error">Please enter a valid email address.</span>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrapper">
+            <input
+              type="password" id="password" name="password"
+              class="input-field" placeholder="••••••••"
+              autocomplete="current-password" required
+            />
+            <button type="button" class="toggle-pw" onclick="togglePassword()" id="toggle-pw-btn" title="Show/hide password">
+              <!-- Eye icon -->
+              <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="field-error" id="password-error">Password is required.</span>
+        </div>
+
+        <!-- Forgot -->
+        <a href="#" class="forgot-link" onclick="showForgot(event)">Forgot password?</a>
+
+        <!-- Submit -->
+        <div id="cm-captcha" style="margin-bottom:10px"></div>
+        <button type="submit" class="btn-submit" id="login-btn">
+          <span id="login-btn-text">Log In</span>
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Don't have an account? <a href="signup.html">Sign up</a>
+      </p>
+    </div>
+
+    <!-- ===== FORGOT PASSWORD VIEW ===== -->
+    <div id="forgot-view">
+      <h1>Forgot Password</h1>
+      <p style="text-align:center; color:var(--muted-foreground); font-size:0.875rem; margin-bottom:28px; margin-top:-16px;">
+        Enter your email and we'll send a reset link
+      </p>
+      <div class="alert" id="forgot-alert"></div>
+
+      <!-- Success state (hidden until sent) -->
+      <div id="forgot-success" style="display:none;">
+        <div class="success-box">
+          <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;display:block"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg></div>
+          <p>Reset link sent to <span class="email-highlight" id="sent-email"></span><br><span style="font-size:.8rem">Check your inbox (and spam folder). The link expires in 1 hour.</span></p>
+          <button class="btn-submit" onclick="showLogin()">Back to Login</button>
+        </div>
+      </div>
+
+      <!-- Forgot form -->
+      <form id="forgot-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="forgot-email">Email</label>
+          <input
+            type="email" id="forgot-email"
+            class="input-field" placeholder="you@email.com"
+            autocomplete="email" required
+          />
+        </div>
+        <div id="cm-captcha-forgot" class="cm-captcha" style="margin-bottom:10px"></div>
+        <button type="submit" class="btn-submit" id="forgot-btn">
+          <span id="forgot-btn-text">Send Reset Link</span>
+        </button>
+      </form>
+
+      <p class="auth-footer" id="forgot-back-link" style="margin-top:20px;">
+        <a href="#" onclick="showLogin(event)">← Back to Login</a>
+      </p>
+    </div>
+  </div>
+  </div><!-- /auth-card -->
+  <p style="text-align:center;font-size:.76rem;color:var(--muted-foreground);margin-top:18px">
+    <a href="privacy-policy.html" style="color:var(--muted-foreground);text-decoration:underline">Privacy Policy</a>
+    &nbsp;·&nbsp;
+    <a href="terms.html" style="color:var(--muted-foreground);text-decoration:underline">Terms of Service</a>
+  </p>
+</div><!-- /page-wrap -->
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+  // ===== SUPABASE =====
+  const SUPABASE_URL = 'https://ehcnikpygsesfhzziije.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVoY25pa3B5Z3Nlc2ZoenppaWplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyOTM0MzcsImV4cCI6MjA5MDg2OTQzN30.CgR_2mDSBURRZHkkTmdOJF7qJnS8LFLnROrYVrxCOEg';
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { storage: localStorage, persistSession: true, autoRefreshToken: true }
+  });
+
+  // ===== TOAST =====
+  function showToast(msg, type = 'success') {
+    const wrap = document.getElementById('toasts');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = msg;
+    wrap.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+  }
+
+  // ===== TOGGLE PASSWORD VISIBILITY =====
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const icon = document.getElementById('eye-icon');
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    icon.innerHTML = isHidden
+      ? `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`
+      : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+  }
+
+  // ===== TOGGLE VIEWS =====
+  function showForgot(e) {
+    if (e) e.preventDefault();
+    document.getElementById('login-view').style.display = 'none';
+    document.getElementById('forgot-view').style.display = 'block';
+    document.getElementById('login-alert').className = 'alert';
+  }
+  function showLogin(e) {
+    if (e) e.preventDefault();
+    document.getElementById('forgot-view').style.display = 'none';
+    document.getElementById('login-view').style.display = 'block';
+    document.getElementById('forgot-alert').className = 'alert';
+    document.getElementById('forgot-success').style.display = 'none';
+    document.getElementById('forgot-form').style.display = 'block';
+    document.getElementById('forgot-back-link').style.display = 'block';
+  }
+
+  // ===== LOADING STATE =====
+  function setLoading(btnId, textId, loading, label = 'Log In') {
+    const btn = document.getElementById(btnId);
+    const txt = document.getElementById(textId);
+    if (loading) {
+      btn.disabled = true;
+      btn.innerHTML = `<div class="spinner"></div>`;
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = `<span id="${textId}">${label}</span>`;
+    }
+  }
+
+  // ===== LOGIN FORM =====
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const alertEl = document.getElementById('login-alert');
+
+    // Reset errors
+    alertEl.className = 'alert';
+    document.getElementById('email').classList.remove('error');
+    document.getElementById('password').classList.remove('error');
+
+    // Basic validation
+    let valid = true;
+    if (!email || !/\S+@\S+\.\S+/.test(email)) {
+      document.getElementById('email').classList.add('error');
+      document.getElementById('email-error').style.display = 'block';
+      valid = false;
+    } else {
+      document.getElementById('email-error').style.display = 'none';
+    }
+    if (!password) {
+      document.getElementById('password').classList.add('error');
+      document.getElementById('password-error').style.display = 'block';
+      valid = false;
+    } else {
+      document.getElementById('password-error').style.display = 'none';
+    }
+    if (!valid) return;
+
+    const cap = window.cmCaptcha ? cmCaptcha.require('cm-captcha') : undefined;
+    if (cap === null) {
+      alertEl.textContent = cmCaptcha.message;
+      alertEl.className = 'alert error';
+      return;
+    }
+
+    setLoading('login-btn', 'login-btn-text', true);
+
+    const { error } = await db.auth.signInWithPassword({ email, password, options: { captchaToken: cap } });
+
+    if (error) {
+      setLoading('login-btn', 'login-btn-text', false, 'Log In');
+      // Friendly error messages
+      let msg = error.message;
+      if (msg.includes('Invalid login credentials')) msg = 'Incorrect email or password. Please try again.';
+      if (window.cmCaptcha && cmCaptcha.isErr(msg)) msg = cmCaptcha.message;
+      if (msg.includes('Email not confirmed')) msg = 'Please verify your email address first. Check your inbox.';
+      alertEl.textContent = msg;
+      alertEl.className = 'alert error';
+      return;
+    }
+
+    // Get role and redirect accordingly
+    try {
+      const { data: { user } } = await db.auth.getUser();
+      const { data: roleData } = await db.from('user_roles').select('role').eq('user_id', user.id).single();
+      const role = roleData?.role || 'buyer';
+
+      showToast('Welcome back!', 'success');
+
+      setTimeout(() => {
+        if (role === 'admin') window.location.href = 'admin.html';
+        else if (role === 'vendor') window.location.href = 'vendor-dashboard.html';
+        else window.location.href = 'index.html';
+      }, 800);
+    } catch {
+      showToast('Welcome back!', 'success');
+      setTimeout(() => { window.location.href = 'index.html'; }, 800);
+    }
+  });
+
+  // ===== FORGOT PASSWORD FORM =====
+  document.getElementById('forgot-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('forgot-email').value.trim();
+    const alertEl = document.getElementById('forgot-alert');
+    alertEl.className = 'alert';
+
+    if (!email || !/\S+@\S+\.\S+/.test(email)) {
+      alertEl.textContent = 'Please enter a valid email address.';
+      alertEl.className = 'alert error';
+      return;
+    }
+
+    const cap = window.cmCaptcha ? cmCaptcha.require('cm-captcha-forgot') : undefined;
+    if (cap === null) {
+      alertEl.textContent = cmCaptcha.message;
+      alertEl.className = 'alert error';
+      return;
+    }
+
+    setLoading('forgot-btn', 'forgot-btn-text', true);
+
+    const out = await cmAuthEmail(db, 'reset', email, cap);
+
+    setLoading('forgot-btn', 'forgot-btn-text', false, 'Send Reset Link');
+
+    if (!out.ok) {
+      alertEl.textContent = out.message || 'Could not send the reset email. Please try again.';
+      alertEl.className = 'alert error';
+      return;
+    }
+
+    // Show success state (only ONE "Back to Login" button is visible here)
+    document.getElementById('sent-email').textContent = email;
+    document.getElementById('forgot-form').style.display = 'none';
+    document.getElementById('forgot-back-link').style.display = 'none';
+    document.getElementById('forgot-success').style.display = 'block';
+    showToast('Reset link sent! Check your email.', 'success');
+  });
+
+  // ===== CHECK IF ALREADY LOGGED IN =====
+  (async () => {
+    const { data: { session } } = await db.auth.getSession();
+    if (session?.user) {
+      // Already logged in — redirect to right dashboard
+      const { data: roleData } = await db.from('user_roles').select('role').eq('user_id', session.user.id).single();
+      const role = roleData?.role || 'buyer';
+      if (role === 'admin') window.location.href = 'admin.html';
+      else if (role === 'vendor') window.location.href = 'vendor-dashboard.html';
+      else window.location.href = 'index.html';
+    }
+  })();
+</script>
+</body>
+</html>
